@@ -27,7 +27,7 @@ input{width:100%;padding:13px;border:2px solid #d1fae5;border-radius:12px;margin
 .dots{text-align:center;margin-top:8px}
 .dot{display:inline-block;width:8px;height:8px;background:rgba(255,255,255,.5);border-radius:50%;margin:0 3px}
 .dot.on{background:#fff;width:22px;border-radius:5px}
-.bottom{position:fixed;bottom:80px;left:0;right:0;background:#fff;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;padding:8px 0 12px;box-shadow:0 -5px 20px rgba(0,0,0,.3);z-index:9999}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;padding:8px 0 12px;box-shadow:0 -5px 20px rgba(0,0,0,.3);z-index:9999}
 .nav{text-align:center;color:#64748b;font-size:12px;cursor:pointer}
 .nav.active{color:#059669;font-weight:900}
 .nav b{font-size:22px;display:block}
@@ -38,7 +38,7 @@ input{width:100%;padding:13px;border:2px solid #d1fae5;border-radius:12px;margin
 <body>
 <h1>EarnBestApp</h1><div class="sub">Earn Flowers • Watch Ads • Grow Daily</div>
 
-<!-- HOME - NO BALANCE HERE -->
+<!-- HOME -->
 <div id="page-home" class="page active">
 <div class="slides"><div class="slide-track" id="track">
 <div class="slide"><h3>🌸 Welcome to EarnBestApp</h3><p>Earn Flowers every day by claiming, mining and doing tasks. No investment needed!</p></div>
@@ -51,13 +51,9 @@ input{width:100%;padding:13px;border:2px solid #d1fae5;border-radius:12px;margin
 <div class="card"><h2>🏆 Season 1 Info</h2><p>Season lasts <b>Please follow the official channels for more information</b>. Mine as much as you can. Your Flowers are saved. At the end of season, withdrawal opens.</p></div>
 </div>
 
-<!-- MINE - STREAK + SEASON HERE ONLY -->
-<div id="page-mine" class="page">
-<!-- MINE - LOCKED UNTIL JOIN -->
+<!-- MINE - FIXED: only ONE opening, properly closed -->
 <div id="page-mine" class="page">
 <div style="text-align:center;margin:12px 0"><span class="badge">🔥 Streak: <span id="streakTxt">Day 1</span></span> <span class="badge">🏆 Season 1</span></div>
-
-<!-- LOCK SCREEN -->
 <div id="lockScreen" class="card" style="text-align:center;border:3px solid #059669">
 <h2>🔒 Mining Locked</h2>
 <p>You MUST join our official channel to start mining.</p>
@@ -66,14 +62,12 @@ input{width:100%;padding:13px;border:2px solid #d1fae5;border-radius:12px;margin
 <button class="green" onclick="unlockMining()" style="background:linear-gradient(90deg,#f59e0b,#f97316)">✅ I Have Joined - Unlock Mining</button>
 <p style="font-size:12px">We check your honesty. Fake joins = no payment at season end.</p>
 </div>
-
-<!-- MINING CARDS - HIDDEN UNTIL JOIN -->
 <div id="miningContent" style="display:none">
 <div class="card"><h2>🎁 Daily Claim</h2><p>Get <b>5 🌸 Flowers</b> every day</p><div class="timer" id="dailyTimer">Ready!</div><button class="green" id="dailyBtn" onclick="claim('daily',5,86400000)">Claim Daily Rewards</button></div>
 <div class="card"><h2>⚡ 1 Hour Mining</h2><p>Get <b>10 🌸 Flowers</b> every hour</p><div class="timer" id="mine1Timer">Ready!</div><button class="green" id="mine1Btn" onclick="claim('mine1',10,3600000)">1 Hours Mining</button></div>
 <div class="card"><h2>⛏️ 4 Hours Mining</h2><p>Get <b>40 🌸 Flowers</b> every 4 hours</p><div class="timer" id="mine4Timer">Ready!</div><button class="green" id="mine4Btn" onclick="claim('mine4',40,14400000)">4 Hours Mining</button></div>
 </div>
-                                                                                                                                    </div>
+</div>
 
 <!-- TASKS -->
 <div id="page-tasks" class="page">
@@ -89,12 +83,13 @@ input{width:100%;padding:13px;border:2px solid #d1fae5;border-radius:12px;margin
 <div class="card"><h2>💰 Referral Bonus</h2><p>Friends Invited: <b id="refCount">0</b></p><p>Referral Bonus Earned: <b id="refBonus">0 🌸</b></p></div>
 </div>
 
-<!-- WALLET - BALANCE ONLY HERE -->
+<!-- WALLET -->
 <div id="page-wallet" class="page">
 <div class="bal-card"><div>YOUR BALANCE</div><div class="bal" id="balWallet">0 🌸</div><p style="color:#64748b">Withdrawal opens after season ends<br>Season lasts 4 months</p></div>
 <div class="card"><h2>👛 Your BEP20 Address</h2><p>Paste your BNB / USDT BEP20 wallet address here to receive payment when season ends.</p><input id="bep20" placeholder="0x... Your BEP20 Address"><button class="green" onclick="saveWallet()">Save Wallet Address</button><p id="savedWallet" style="color:#059669;font-weight:bold"></p></div>
 </div>
 
+<!-- BOTTOM MENU - ONLY ONE, OUTSIDE ALL PAGES -->
 <div class="bottom">
 <div class="nav active" id="nav-home" onclick="go('home')"><b>🏠</b>Home</div>
 <div class="nav" id="nav-mine" onclick="go('mine')"><b>⛏️</b>Mine</div>
@@ -163,23 +158,5 @@ function checkLock(){
 }
 checkLock();
 </script>
-<script>
-  Telegram.WebApp.ready();
-  Telegram.WebApp.expand();
-</script><div class="bottom" style="display:flex !important; position:fixed !important; bottom:0 !important; left:0 !important; right:0 !important; z-index:99999 !important; background:white !important;">
-<div class="nav active" onclick="go('home',this)"><b>🏠</b>Home</div>
-<div class="nav" onclick="go('mine',this)"><b>⛏️</b>Mine</div>
-<div class="nav" onclick="go('tasks',this)"><b>📋</b>Tasks</div>
-<div class="nav" onclick="go('wallet',this)"><b>👛</b>Wallet</div>
-</div>
-<script>
-function go(id,el){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-var pg=document.getElementById('page-'+id);
-if(pg) pg.classList.add('active');
-document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
-el.classList.add('active');
-window.scrollTo(0,0);
-}
-</script></body>
-</html>
+</body>
+                                              </html>
