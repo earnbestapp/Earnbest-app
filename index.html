@@ -7,92 +7,80 @@
 <title>EarnBestApp 🌸</title>
 <style>
 *{box-sizing:border-box}
-body{background:linear-gradient(180deg,#052e22,#065f46,#10b981);color:#fff;font-family:Arial;margin:0;padding:16px;min-height:100vh}
+body{background:linear-gradient(180deg,#052e22,#065f46,#10b981);color:#fff;font-family:Arial;margin:0;padding:16px 16px 90px;min-height:100vh}
 .top{text-align:center;padding:14px 10px 6px}
-h1{margin:5px 0;font-size:32px}
-.sub{opacity:.9}
-.bal-card{background:#fff;color:#1e293b;border-radius:20px;padding:20px;text-align:center;margin:15px 0;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+h1{margin:5px 0;font-size:32px}.sub{opacity:.9}
+.bal-card{background:#fff;color:#1e293b;border-radius:20px;padding:20px;text-align:center;margin:15px 0}
 .bal{font-size:42px;font-weight:900;color:#059669}
 .stats{display:flex;gap:10px}
 .stat{flex:1;background:rgba(255,255,255,.18);border-radius:14px;padding:12px;text-align:center}
-.card{background:#fff;color:#1e293b;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.card{background:#fff;color:#1e293b;border-radius:20px;padding:18px;margin:14px 0}
 .card h2{margin:0}.card p{color:#64748b}
 .timer{font-weight:bold;color:#065f46;background:#d1fae5;padding:8px;border-radius:10px;text-align:center}
 button{width:100%;padding:14px;border:0;border-radius:14px;font-size:17px;font-weight:900;margin-top:10px;cursor:pointer}
 .green{background:linear-gradient(90deg,#059669,#10b981);color:#fff}
 .grey{background:#cbd5e1;color:#64748b}
 .task{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:12px;margin:8px 0}
+.page{display:none}.page.active{display:block}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;padding:10px 5px 14px;box-shadow:0 -5px 20px rgba(0,0,0,.3);z-index:99}
+.nav{flex:1;text-align:center;color:#64748b;font-size:13px;cursor:pointer;padding:4px}
+.nav.active{color:#059669;font-weight:900}
+.nav b{font-size:22px;display:block}
+.wallet-box{background:#fff;color:#1e293b;border-radius:20px;padding:20px;text-align:center}
 </style>
 </head>
 <body>
 <div class="top"><h1>EarnBestApp</h1><div class="sub">Earn Flowers • Watch Ads • Grow Daily</div></div>
 
-<div class="bal-card">
-<div>YOUR BALANCE</div>
-<div class="bal" id="bal">0 🌸</div>
-</div>
-
+<!-- HOME -->
+<div id="page-home" class="page active">
+<div class="bal-card"><div>YOUR BALANCE</div><div class="bal" id="balHome">0 🌸</div></div>
 <div class="stats">
 <div class="stat">🔥<br><b id="streakTxt">Day 1</b><br>Streak</div>
 <div class="stat">🏆<br><b>Season 1</b><br>Level</div>
 <div class="stat">👥<br><b>0</b><br>Friends</div>
 </div>
-
 <div class="card">
 <h2>🎁 1. Daily Claim</h2><p>Get <b>5 🌸 Flowers</b> every day</p>
 <div class="timer" id="dailyTimer">Ready!</div>
 <button class="green" id="dailyBtn" onclick="claim('daily',5,86400000)">Claim Daily Rewards</button>
 </div>
+<div class="card"><h2>👋 Welcome!</h2><p>Tap <b>Mine</b> below to start mining, <b>Tasks</b> to earn extra, <b>Wallet</b> to check your balance.</p><button class="green" onclick="go('mine')">Start Mining ⛏️</button></div>
+</div>
 
+<!-- MINE -->
+<div id="page-mine" class="page">
+<div class="bal-card"><div>YOUR BALANCE</div><div class="bal" id="balMine">0 🌸</div></div>
 <div class="card">
 <h2>⚡ 2. Hourly Mining</h2><p>Get <b>10 🌸 Flowers</b> every hour</p>
 <div class="timer" id="mine1Timer">Ready!</div>
 <button class="green" id="mine1Btn" onclick="claim('mine1',10,3600000)">1 Hours Mining</button>
 </div>
-
 <div class="card">
 <h2>⛏️ 3. 4-Hour Mining</h2><p>Get <b>40 🌸 Flowers</b> every 4 hours</p>
 <div class="timer" id="mine4Timer">Ready!</div>
 <button class="green" id="mine4Btn" onclick="claim('mine4',40,14400000)">4 Hours Mining</button>
 </div>
+</div>
 
-<div class="card">
-<h2>🎯 Extra Tasks</h2>
+<!-- TASKS -->
+<div id="page-tasks" class="page">
+<div class="card"><h2>🎯 Extra Tasks</h2>
 <div class="task"><span>📤 Share App</span><b>+5 🌸</b></div>
 <div class="task"><span>👥 Invite Friend</span><b>+20 🌸</b></div>
 <div class="task"><span>📺 Watch Bonus Ad</span><b>+2 🌸</b></div>
-<button class="green" onclick="alert('Tasks coming soon!')">View All Tasks</button>
+<div class="task"><span>📢 Join Telegram Channel</span><b>+10 🌸</b></div>
+<div class="task"><span>⭐ Follow on X</span><b>+5 🌸</b></div>
+<button class="green" onclick="alert('Tasks coming soon!')">View All Tasks</button></div>
 </div>
 
-<script>
-if(window.Telegram && Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
-let bal=parseInt(localStorage.getItem('flowers')||'0');
-let streak=parseInt(localStorage.getItem('streak')||'1');
-function show(){
- document.getElementById('bal').innerText=bal+' 🌸';
- document.getElementById('streakTxt').innerText='Day '+streak;
-}
-function claim(k,amt,cd){
- let last=parseInt(localStorage.getItem(k)||'0');
- if(Date.now()-last<cd){alert('Wait for timer!');return;}
- bal+=amt; localStorage.setItem('flowers',bal); localStorage.setItem(k,Date.now());
- if(k=='daily'){streak++; localStorage.setItem('streak',streak);}
- show(); updateTimers(); alert('You got '+amt+' 🌸 Flowers!');
-}
-function fmt(ms){if(ms<=0)return '✅ Ready!';let s=Math.floor(ms/1000);return 'Next in '+Math.floor(s/3600)+'h '+Math.floor((s%3600)/60)+'m '+(s%60)+'s';}
-function updateTimers(){
- let now=Date.now();
- let d=86400000-(now-parseInt(localStorage.getItem('daily')||'0'));
- let m1=3600000-(now-parseInt(localStorage.getItem('mine1')||'0'));
- let m4=14400000-(now-parseInt(localStorage.getItem('mine4')||'0'));
- document.getElementById('dailyTimer').innerText=fmt(d);
- document.getElementById('mine1Timer').innerText=fmt(m1);
- document.getElementById('mine4Timer').innerText=fmt(m4);
- document.getElementById('dailyBtn').className=d>0?'grey':'green';
- document.getElementById('mine1Btn').className=m1>0?'grey':'green';
- document.getElementById('mine4Btn').className=m4>0?'grey':'green';
-}
-show(); updateTimers(); setInterval(updateTimers,1000);
-</script>
-</body>
-</html>
+<!-- WALLET -->
+<div id="page-wallet" class="page">
+<div class="wallet-box"><div>YOUR BALANCE</div><div class="bal" id="balWallet">0 🌸</div><p>1 🌸 = 1 Point</p><p style="color:#64748b">Minimum Withdraw: 1000 🌸</p><button class="green" onclick="alert('Withdraw coming soon! Minimum 1000 Flowers')">Withdraw</button><button class="grey" onclick="alert('History coming soon!')">Transaction History</button></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom">
+<div class="nav active" id="nav-home" onclick="go('home')"><b>🏠</b>Home</div>
+<div class="nav" id="nav-mine" onclick="go('mine')"><b>⛏️</b>Mine</div>
+<div class="nav" id="nav-tasks" onclick="go('tasks')
