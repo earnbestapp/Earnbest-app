@@ -158,6 +158,7 @@ font-weight:900;
 color:#fff;
 font-size:18px;
 text-shadow:0 1px 3px rgba(0,0,0,.4);
+transition:transform 2.5s;
 }
 .wheel-pointer{
 position:absolute;
@@ -187,7 +188,6 @@ style="width:55px;height:55px;border-radius:50%;object-fit:cover;border:2px soli
 <b id="userName" style="font-size:18px">Guest User</b><br>
 <span id="userHandle" style="color:#64748b">@guest</span><br>
 <span class="badge" id="userIdBadge">ID: -</span>
-<span class="badge" id="myRankBadge">🏆 Rank: -</span>
 </div>
 </div>
 <div id="page-home" class="page active">
@@ -241,12 +241,12 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <div class="wheel-pointer"></div>
 <div id="wheel" style="width:200px;height:200px;border-radius:50%;border:8px solid #059669;position:relative;transition:transform 2.5s;background:conic-gradient(#f59e0b 0 60deg,#10b981 60deg 120deg,#3b82f6 120deg 180deg,#ef4444 180deg 240deg,#a855f7 240deg 300deg,#f97316 300deg 360deg)">
 <span style="position:absolute;left:50%;top:50%;background:#fff;border-radius:50%;padding:10px;transform:translate(-50%,-50%);z-index:2">🎡</span>
-<span class="wheel-num" style="transform:translate(-50%,-50%) rotate(30deg) translateY(-72px) rotate(-30deg)">50</span>
-<span class="wheel-num" style="transform:translate(-50%,-50%) rotate(90deg) translateY(-72px) rotate(-90deg)">25</span>
-<span class="wheel-num" style="transform:translate(-50%,-50%) rotate(150deg) translateY(-72px) rotate(-150deg)">20</span>
-<span class="wheel-num" style="transform:translate(-50%,-50%) rotate(210deg) translateY(-72px) rotate(-210deg)">15</span>
-<span class="wheel-num" style="transform:translate(-50%,-50%) rotate(270deg) translateY(-72px) rotate(-270deg)">10</span>
-<span class="wheel-num" style="transform:translate(-50%,-50%) rotate(330deg) translateY(-72px) rotate(-330deg)">5</span>
+<span class="wheel-num" data-center="30" style="transform:translate(-50%,-50%) rotate(30deg) translateY(-72px) rotate(-30deg)">50</span>
+<span class="wheel-num" data-center="90" style="transform:translate(-50%,-50%) rotate(90deg) translateY(-72px) rotate(-90deg)">25</span>
+<span class="wheel-num" data-center="150" style="transform:translate(-50%,-50%) rotate(150deg) translateY(-72px) rotate(-150deg)">20</span>
+<span class="wheel-num" data-center="210" style="transform:translate(-50%,-50%) rotate(210deg) translateY(-72px) rotate(-210deg)">15</span>
+<span class="wheel-num" data-center="270" style="transform:translate(-50%,-50%) rotate(270deg) translateY(-72px) rotate(-270deg)">10</span>
+<span class="wheel-num" data-center="330" style="transform:translate(-50%,-50%) rotate(330deg) translateY(-72px) rotate(-330deg)">5</span>
 </div>
 </div>
 <div class="timer" id="spinTimer">Spins left: 10 / 10</div>
@@ -348,9 +348,7 @@ else document.getElementById('nav-'+p).classList.add('active');
 window.scrollTo(0,0);}
 function show(){
 document.getElementById('balWallet').innerText=bal+' 🌸';
-document.getElementById('streakTxt').innerText='Day '+streak;
-let r=bal>=12450?1:bal>=10230?2:bal>=8910?3:bal>=7540?4:bal>=6120?5:6;
-document.getElementById('myRankBadge').innerText='🏆 Rank: #'+r;}
+document.getElementById('streakTxt').innerText='Day '+streak;}
 async function claim(k,a,c){
 let l=parseInt(localStorage.getItem(k)||'0');
 if(Date.now()-l<c){alert('Wait for timer!');return;}
@@ -425,18 +423,40 @@ localStorage.setItem('spinDay',today);
 localStorage.setItem('spinCount','0');
 return 0;}
 return parseInt(localStorage.getItem('spinCount')||'0');}
+let currentDeg=0;
+let spinning=false;
+function fixNumbersUpright(totalDeg){
+document.querySelectorAll('.wheel-num').forEach(el=>{
+let c=parseInt(el.dataset.center);
+el.style.transform='translate(-50%,-50%) rotate('+c+'deg) translateY(-72px) rotate('+(-c-totalDeg)+'deg)';
+});}
 async function spinWheel(){
+if(spinning)return;
 let count=getSpinCount();
 if(count>=10){alert('You have used all 10 spins today! Come back tomorrow.');return;}
+spinning=true;
 document.getElementById('spinResult').innerText='⏳ Loading Monetag ad...';
 let w=await showMonetag();
 if(!w){
 document.getElementById('spinResult').innerText='❌ Ad not watched.';
-alert('Please watch ad to spin!');return;}
-let pr=[5,10,15,20,25,50];
-let win=pr[Math.floor(Math.random()*pr.length)];
-let deg=360*5+Math.floor(Math.random()*360);
+alert('Please watch ad to spin!');
+spinning=false;
+return;}
+let prizes=[
+{val:50,center:30},
+{val:25,center:90},
+{val:20,center:150},
+{val:15,center:210},
+{val:10,center:270},
+{val:5,center:330}];
+let picked=prizes[Math.floor(Math.random()*prizes.length)];
+let win=picked.val;
+let jitter=Math.floor(Math.random()*21)-10;
+let target=(360-picked.center)+jitter;
+let deg=currentDeg+360*5+(target-(currentDeg%360)+360)%360;
+currentDeg=deg;
 document.getElementById('wheel').style.transform='rotate('+deg+'deg)';
+fixNumbersUpright(deg);
 document.getElementById('spinResult').innerText='🎡 Spinning...';
 setTimeout(()=>{
 bal+=win;
@@ -444,6 +464,7 @@ localStorage.setItem('flowers',bal);
 localStorage.setItem('spinCount',count+1);
 show();updateSpinTimer();
 document.getElementById('spinResult').innerText='🎉 You won '+win+' 🌸! Spins left: '+(9-count)+' / 10';
+spinning=false;
 alert('You won '+win+' 🌸!');
 },2600);}
 function updateSpinTimer(){
@@ -455,4 +476,4 @@ updateSpinTimer();
 checkLock();
 </script>
 </body>
-</html>
+  </html>
