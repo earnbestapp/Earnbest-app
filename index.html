@@ -166,5 +166,20 @@ checkLock();
 <script>
   Telegram.WebApp.ready();
   Telegram.WebApp.expand();
+</script><div class="bottom">
+<div class="nav active" onclick="go('home',this)"><b>🏠</b>Home</div>
+<div class="nav" onclick="go('mine',this)"><b>⛏️</b>Mine</div>
+<div class="nav" onclick="go('tasks',this)"><b>📋</b>Tasks</div>
+<div class="nav" onclick="go('wallet',this)"><b>👛</b>Wallet</div>
+</div>
+<script>
+function go(id,el){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+var pg=document.getElementById('page-'+id);
+if(pg) pg.classList.add('active');
+document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+el.classList.add('active');
+window.scrollTo(0,0);
+}
 </script></body>
 </html>
