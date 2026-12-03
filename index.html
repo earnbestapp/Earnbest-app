@@ -424,6 +424,67 @@ function unlockMining(){
 localStorage.setItem('joinedChannel','yes');
 checkLock();
 alert('Welcome! Mining Unlocked 🎉');}
+// --- BONUS AD: 10 MINS COOLDOWN ---
+function updateBonusAdTimer(){
+let last=parseInt(localStorage.getItem('bonusAd')||'0');
+let left=600000-(Date.now()-last);
+let el=document.getElementById('bonusAdTimer');
+let btn=document.getElementById('bonusAdBtn');
+if(left>0){
+let s=Math.floor(left/1000);
+el.innerText='Next ad in '+Math.floor(s/60)+'m '+(s%60)+'s';
+btn.className='grey';
+}else{
+el.innerText='✅ Ready!';
+btn.className='green';
+}}
+async function watchBonusAd(){
+let last=parseInt(localStorage.getItem('bonusAd')||'0');
+if(Date.now()-last<600000){alert('Wait 10 mins!');return;}
+let ok=await showMonetag();
+if(!ok){alert('Please watch ad!');return;}
+bal+=2;
+localStorage.setItem('flowers',bal);
+localStorage.setItem('bonusAd',Date.now());
+show();updateBonusAdTimer();
+alert('You got +2 🌸!');
+}
+updateBonusAdTimer();setInterval(updateBonusAdTimer,1000);
+// --- YOUTUBE WATCH: 15 FLOWERS WITH CODE ---
+let YOUTUBE_CODES = ["EB2026","FLOWER15","EARNBEST","BONUS15"];
+let ytVerifiedCode = "";
+function verifyYoutubeCode(){
+let code=document.getElementById('ytCode').value.trim().toUpperCase();
+if(!code){alert('Enter code first!');return;}
+let used=JSON.parse(localStorage.getItem('yt_used_codes')||'[]');
+if(used.includes(code)){document.getElementById('ytStatus').innerText='❌ This code already used! Watch new video for new code.';return;}
+if(YOUTUBE_CODES.includes(code)){
+ytVerifiedCode=code;
+document.getElementById('ytStatus').innerText='✅ Correct code! Claim button unlocked!';
+document.getElementById('ytClaimBtn').style.display='block';
+}else{
+document.getElementById('ytStatus').innerText='❌ Wrong code! Watch video fully.';
+document.getElementById('ytClaimBtn').style.display='none';
+}}
+function claimYoutubeReward(){
+if(!ytVerifiedCode){alert('Verify code first!');return;}
+let used=JSON.parse(localStorage.getItem('yt_used_codes')||'[]');
+if(used.includes(ytVerifiedCode)){alert('Already claimed!');return;}
+used.push(ytVerifiedCode);
+localStorage.setItem('yt_used_codes',JSON.stringify(used));
+bal+=15;
+localStorage.setItem('flowers',bal);
+show();
+document.getElementById('ytStatus').innerText='🎉 You got +15 🌺!';
+document.getElementById('ytClaimBtn').style.display='none';
+document.getElementById('ytCode').value='';
+ytVerifiedCode='';
+alert('You got +15 🌺!');
+}
+function unlockMining(){
+localStorage.setItem('joinedChannel','yes');
+checkLock();
+alert('Welcome! Mining Unlocked 🎉');}
 function checkLock(){
 let j=localStorage.getItem('joinedChannel');
 if(j=='yes'){
