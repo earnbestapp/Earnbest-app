@@ -9,6 +9,7 @@ content="cb8cc894dcc15dabaa9436975827577a">
 <script src="https://telegram.org/js/telegram-web-app.js">
 </script>
 <script src="https://libtl.com/sdk.js" data-zone="12404146" data-sdk="show_12404146"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <title>EarnBestApp 🌸</title>
 <style>
 *{box-sizing:border-box}
@@ -204,7 +205,7 @@ style="width:55px;height:55px;border-radius:50%;object-fit:cover;border:2px soli
 </div>
 <div class="slide">
 <h3>👥 Invite & Earn More</h3>
-<p>Invite friends and get 20 🌸 per friend + bonus from their mining!</p>
+<p>Invite friends and get 50 🌸 per friend!</p>
 </div>
 <div class="slide">
 <h3>💰 Withdrawal</h3>
@@ -288,7 +289,7 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 </div>
 <div class="card">
 <h2>👥 Your Referral Link</h2>
-<p>Share this link, earn 20 🌸 per friend!</p>
+<p>Share this link, earn 50 🌸 per friend!</p>
 <div class="refbox" id="refLink">https://t.me/EarnBestAppBot?start=YOUR_ID</div>
 <button class="green" onclick="copyRef()">Copy Referral Link</button>
 </div>
@@ -296,6 +297,9 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <h2>💰 Referral Bonus</h2>
 <p>Friends Invited: <b id="refCount">0</b></p>
 <p>Referral Bonus Earned: <b id="refBonus">0 🌸</b></p>
+<p id="refStatus" style="color:#059669;font-weight:bold"></p>
+<button class="green" onclick="claimReferralBonus()">🎁 Claim Referral Bonus</button>
+<button class="green" onclick="refreshReferrals()" style="background:linear-gradient(90deg,#0ea5e9,#22d3ee)">🔄 Refresh Referrals</button>
 </div>
 </div>
 <div id="page-wallet" class="page">
@@ -409,15 +413,73 @@ document.getElementById('miningContent').style.display='block';
 }else{
 document.getElementById('lockScreen').style.display='block';
 document.getElementById('miningContent').style.display='none';}}
+// --- REAL REFERRALS WITH SUPABASE - 50 PER REFERRAL, NO BONUS ---
+const SUPABASE_URL = "https://kyqjspkuxdmwjikzezno.supabase.co";
+const SUPABASE_KEY = "sb_publishable_hUeNDlsuF_4Wpc0oUI5nyw_zymWuWpZ";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let myUserId = localStorage.getItem('my_user_id') || '';
+let inviterIdFromLink = '';
 try{
-let u=window.Telegram.WebApp.initDataUnsafe?.user;
-if(u){
-document.getElementById('userName').innerText=(u.first_name||'')+' '+(u.last_name||'');
-document.getElementById('userHandle').innerText='@'+(u.username||'guest');
-document.getElementById('userIdBadge').innerText='ID: '+u.id;
-if(u.photo_url)document.getElementById('userPhoto').src=u.photo_url;
-document.getElementById('refLink').innerText='https://t.me/EarnBestAppBot?start='+u.id;
-}}catch(e){}
+let tgUser = window.Telegram.WebApp.initDataUnsafe?.user;
+if(tgUser){
+myUserId = String(tgUser.id);
+localStorage.setItem('my_user_id', myUserId);
+document.getElementById('userName').innerText=(tgUser.first_name||'')+' '+(tgUser.last_name||'');
+document.getElementById('userHandle').innerText='@'+(tgUser.username||'guest');
+document.getElementById('userIdBadge').innerText='ID: '+tgUser.id;
+if(tgUser.photo_url)document.getElementById('userPhoto').src=tgUser.photo_url;
+document.getElementById('refLink').innerText='https://t.me/EarnBestAppBot?start='+tgUser.id;
+}
+// Telegram start param = inviter id when friend opens your link
+let startParam = window.Telegram.WebApp.initDataUnsafe?.start_param;
+if(startParam) inviterIdFromLink = String(startParam).replace('ref_','').replace('start_','');
+let urlRef = new URLSearchParams(window.location.search).get('ref') || new URLSearchParams(window.location.search).get('start');
+if(urlRef) inviterIdFromLink = String(urlRef);
+}catch(e){}
+if(!myUserId){
+myUserId = "guest_" + Math.random().toString(36).slice(2,10);
+localStorage.setItem('my_user_id', myUserId);
+document.getElementById('refLink').innerText='https://t.me/EarnBestAppBot?start='+myUserId;
+}
+async function saveReferral(){
+if(!inviterIdFromLink) return;
+if(inviterIdFromLink === myUserId) return;
+if(localStorage.getItem('referral_saved')==='yes') return;
+const { error } = await supabaseClient.from("referrals").insert({ inviter_id: inviterIdFromLink, new_user_id: myUserId });
+if(!error) localStorage.setItem('referral_saved','yes');
+}
+async function refreshReferrals(){
+const { data, error } = await supabaseClient.from("referrals").select("*").eq("inviter_id", myUserId);
+if(error){ document.getElementById('refStatus').innerText = "Error: "+error.message; return; }
+let count = data.length;
+let totalBonus = count * 50;
+document.getElementById('refCount').innerText = count;
+document.getElementById('refBonus').innerText = totalBonus + " 🌸";
+let alreadyClaimed = parseInt(localStorage.getItem('ref_claimed_count')||'0');
+let pending = count - alreadyClaimed;
+if(pending > 0){
+document.getElementById('refStatus').innerText = "You have " + (pending*50) + " 🌸 ready to claim!";
+} else if(count > 0){
+document.getElementById('refStatus').innerText = "All claimed ✅";
+} else {
+document.getElementById('refStatus').innerText = "Share your link to earn 50 🌸 per friend!";
+}
+}
+function claimReferralBonus(){
+let count = parseInt(document.getElementById('refCount').innerText||'0');
+let alreadyClaimed = parseInt(localStorage.getItem('ref_claimed_count')||'0');
+let pending = count - alreadyClaimed;
+if(pending <= 0){ alert('No new referral bonus to claim yet!'); return; }
+let amount = pending * 50;
+bal += amount;
+localStorage.setItem('flowers', bal);
+localStorage.setItem('ref_claimed_count', count);
+show();
+refreshReferrals();
+alert('You got +' + amount + ' 🌸 referral bonus!');
+}
+saveReferral();
+refreshReferrals();
 function getSpinCount(){
 let today=new Date().toDateString();
 let savedDay=localStorage.getItem('spinDay');
