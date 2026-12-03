@@ -150,6 +150,15 @@ padding:6px 12px;
 border-radius:20px;
 font-weight:bold;
 margin:4px}
+.wheel-num{
+position:absolute;
+left:50%;
+top:50%;
+font-weight:900;
+color:#fff;
+font-size:18px;
+text-shadow:0 1px 3px rgba(0,0,0,.4);
+}
 </style>
 </head>
 <body>
@@ -157,8 +166,7 @@ margin:4px}
 <div class="sub">
 Earn Flowers • Watch Ads • Grow Daily
 </div>
-<!-- END PART 1 -->
-  <div class="card" style="display:flex;align-items:center;gap:12px">
+<div class="card" style="display:flex;align-items:center;gap:12px">
 <img id="userPhoto"
 src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
 style="width:55px;height:55px;border-radius:50%;object-fit:cover;border:2px solid #059669">
@@ -200,8 +208,7 @@ style="width:55px;height:55px;border-radius:50%;object-fit:cover;border:2px soli
 <p>Season lasts <b>Please follow the official channels for more information</b>. Mine as much as you can.</p>
 </div>
 </div>
-<!-- END PART 2 -->
-  <div id="page-mine" class="page">
+<div id="page-mine" class="page">
 <div style="text-align:center;margin:12px 0">
 <span class="badge">🔥 Streak: <span id="streakTxt">Day 1</span></span>
 <span class="badge">🏆 Season 1</span>
@@ -225,22 +232,20 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <div style="position:relative;width:200px;height:200px;margin:15px auto">
 <div id="wheel" style="width:200px;height:200px;border-radius:50%;border:8px solid #059669;position:relative;transition:transform 2.5s;background:conic-gradient(#f59e0b 0 60deg,#10b981 60deg 120deg,#3b82f6 120deg 180deg,#ef4444 180deg 240deg,#a855f7 240deg 300deg,#f97316 300deg 360deg)">
 <span style="position:absolute;left:50%;top:50%;background:#fff;border-radius:50%;padding:10px;transform:translate(-50%,-50%);z-index:2">🎡</span>
-<span style="position:absolute;left:50%;top:50%;transform:rotate(0deg) translateY(-75px);font-weight:900;color:#fff">50</span>
-<span style="position:absolute;left:50%;top:50%;transform:rotate(60deg) translateY(-75px);font-weight:900;color:#fff">25</span>
-<span style="position:absolute;left:50%;top:50%;transform:rotate(120deg) translateY(-75px);font-weight:900;color:#fff">20</span>
-<span style="position:absolute;left:50%;top:50%;transform:rotate(180deg) translateY(-75px);font-weight:900;color:#fff">15</span>
-<span style="position:absolute;left:50%;top:50%;transform:rotate(240deg) translateY(-75px);font-weight:900;color:#fff">10</span>
-<span style="position:absolute;left:50%;top:50%;transform:rotate(300deg) translateY(-75px);font-weight:900;color:#fff">5</span>
+<span class="wheel-num" style="transform:translate(-50%,-50%) rotate(30deg) translateY(-72px) rotate(-30deg)">50</span>
+<span class="wheel-num" style="transform:translate(-50%,-50%) rotate(90deg) translateY(-72px) rotate(-90deg)">25</span>
+<span class="wheel-num" style="transform:translate(-50%,-50%) rotate(150deg) translateY(-72px) rotate(-150deg)">20</span>
+<span class="wheel-num" style="transform:translate(-50%,-50%) rotate(210deg) translateY(-72px) rotate(-210deg)">15</span>
+<span class="wheel-num" style="transform:translate(-50%,-50%) rotate(270deg) translateY(-72px) rotate(-270deg)">10</span>
+<span class="wheel-num" style="transform:translate(-50%,-50%) rotate(330deg) translateY(-72px) rotate(-330deg)">5</span>
 </div>
-<div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:24px">👇</div>
 </div>
 <div class="timer" id="spinTimer">Ready!</div>
 <button class="green" id="spinBtn" onclick="spinWheel()">🎡 Spin Now - Watch Ad</button>
 <p id="spinResult" style="font-weight:bold;color:#059669"></p>
 <p style="font-size:13px;color:#64748b">Prizes: 5 • 10 • 15 • 20 • 25 • 50 🌸</p>
 </div>
-<!-- END PART 3 -->
-  <div class="card">
+<div class="card">
 <h2>🎁 Daily Claim - FREE ✅</h2>
 <p>Get <b>5 🌸</b> every day - <b>No Ad Needed!</b></p>
 <div class="timer" id="dailyTimer">Ready!</div>
@@ -304,7 +309,6 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <div class="nav" id="nav-tasks" onclick="go('tasks',this)"><b>🎯</b>Tasks</div>
 <div class="nav" id="nav-wallet" onclick="go('wallet',this)"><b>👛</b>Wallet</div>
 </div>
-<!-- END PART 4 -->
 <script>
 if(window.Telegram&&Telegram.WebApp){
 Telegram.WebApp.ready();
@@ -374,8 +378,7 @@ if(!v.startsWith('0x')||v.length<10){alert('Enter valid BEP20 address');return;}
 localStorage.setItem('bep20',v);
 document.getElementById('savedWallet').innerText='✅ Saved: '+v;
 alert('Wallet Saved!');}
-<!-- END PART 5 -->
-  let si=0;
+let si=0;
 let dx=document.getElementById('dots');
 for(let i=0;i<4;i++){
 dx.innerHTML+='<span class="dot'+(i==0?' on':'')+'" onclick="showSlide('+i+')"></span>';}
@@ -436,5 +439,4 @@ setInterval(updateSpinTimer,1000);
 checkLock();
 </script>
 </body>
-</html>
-<!-- END PART 6 - DONE! -->
+  </html>
