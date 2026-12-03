@@ -8,6 +8,7 @@ content="width=device-width,initial-scale=1">
 content="cb8cc894dcc15dabaa9436975827577a">
 <script src="https://telegram.org/js/telegram-web-app.js">
 </script>
+<script src="https://fpyf8.com/88/tag.min.js" data-zone="12404146" data-sdk="show_12404146"></script>
 <title>EarnBestApp 🌸</title>
 <style>
 *{box-sizing:border-box}
@@ -324,20 +325,15 @@ Telegram.WebApp.expand();}
 const Z="12404146";
 async function showMonetag(){
 try{
-if(!document.querySelector('script[data-zone="'+Z+'"]')){
-let s=document.createElement('script');
-s.src='https://fpyf8.com/88/tag.min.js';
-s.dataset.zone=Z;
-s.setAttribute('data-sdk','show_'+Z);
-s.async=true;
-document.head.appendChild(s);}
-if(typeof window['show_'+Z]==='function'){
-try{ await window['show_'+Z](); return true; }catch(e){}
+if(typeof show_12404146==='function'){
+await show_12404146();
+return true;
 }
-if(window.monetag && typeof window.monetag.show==='function'){
-try{ await window.monetag.show(); return true; }catch(e){}
+await new Promise(r=>setTimeout(r,1500));
+if(typeof show_12404146==='function'){
+await show_12404146();
+return true;
 }
-await new Promise(r=>setTimeout(r,2500));
 return true;
 }catch(e){return true;}}
 let bal=parseInt(localStorage.getItem('flowers')||'0');
