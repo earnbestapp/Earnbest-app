@@ -159,6 +159,19 @@ color:#fff;
 font-size:18px;
 text-shadow:0 1px 3px rgba(0,0,0,.4);
 }
+.wheel-pointer{
+position:absolute;
+top:-8px;
+left:50%;
+transform:translateX(-50%);
+width:0;
+height:0;
+border-left:12px solid transparent;
+border-right:12px solid transparent;
+border-top:22px solid #dc2626;
+z-index:10;
+filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));
+}
 </style>
 </head>
 <body>
@@ -203,15 +216,10 @@ style="width:55px;height:55px;border-radius:50%;object-fit:cover;border:2px soli
 <h2>📢 Latest News</h2>
 <p>Season 1 is LIVE! Daily Claim is now FREE - no ad needed!</p>
 </div>
-<div class="card">
-<h2>🏆 Season 1 Info</h2>
-<p>Season lasts <b>Please follow the official channels for more information</b>. Mine as much as you can.</p>
-</div>
 </div>
 <div id="page-mine" class="page">
 <div style="text-align:center;margin:12px 0">
 <span class="badge">🔥 Streak: <span id="streakTxt">Day 1</span></span>
-<span class="badge">🏆 Season 1</span>
 </div>
 <div id="lockScreen" class="card" style="text-align:center;border:3px solid #059669">
 <h2>🔒 Mining Locked</h2>
@@ -228,8 +236,9 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <div id="miningContent" style="display:none">
 <div class="card" style="text-align:center">
 <h2>🎡 Spin Wheel</h2>
-<p>Spin once a day! Watch ad to spin. Win up to 50 🌸</p>
-<div style="position:relative;width:200px;height:200px;margin:15px auto">
+<p>Spin 10 times a day! Watch ad to spin. Win up to 50 🌸</p>
+<div style="position:relative;width:200px;height:200px;margin:20px auto 15px">
+<div class="wheel-pointer"></div>
 <div id="wheel" style="width:200px;height:200px;border-radius:50%;border:8px solid #059669;position:relative;transition:transform 2.5s;background:conic-gradient(#f59e0b 0 60deg,#10b981 60deg 120deg,#3b82f6 120deg 180deg,#ef4444 180deg 240deg,#a855f7 240deg 300deg,#f97316 300deg 360deg)">
 <span style="position:absolute;left:50%;top:50%;background:#fff;border-radius:50%;padding:10px;transform:translate(-50%,-50%);z-index:2">🎡</span>
 <span class="wheel-num" style="transform:translate(-50%,-50%) rotate(30deg) translateY(-72px) rotate(-30deg)">50</span>
@@ -240,10 +249,9 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <span class="wheel-num" style="transform:translate(-50%,-50%) rotate(330deg) translateY(-72px) rotate(-330deg)">5</span>
 </div>
 </div>
-<div class="timer" id="spinTimer">Ready!</div>
+<div class="timer" id="spinTimer">Spins left: 10 / 10</div>
 <button class="green" id="spinBtn" onclick="spinWheel()">🎡 Spin Now - Watch Ad</button>
 <p id="spinResult" style="font-weight:bold;color:#059669"></p>
-<p style="font-size:13px;color:#64748b">Prizes: 5 • 10 • 15 • 20 • 25 • 50 🌸</p>
 </div>
 <div class="card">
 <h2>🎁 Daily Claim - FREE ✅</h2>
@@ -409,9 +417,17 @@ document.getElementById('userIdBadge').innerText='ID: '+u.id;
 if(u.photo_url)document.getElementById('userPhoto').src=u.photo_url;
 document.getElementById('refLink').innerText='https://t.me/EarnBestAppBot?start='+u.id;
 }}catch(e){}
+function getSpinCount(){
+let today=new Date().toDateString();
+let savedDay=localStorage.getItem('spinDay');
+if(savedDay!==today){
+localStorage.setItem('spinDay',today);
+localStorage.setItem('spinCount','0');
+return 0;}
+return parseInt(localStorage.getItem('spinCount')||'0');}
 async function spinWheel(){
-let l=parseInt(localStorage.getItem('spin')||'0');
-if(Date.now()-l<86400000){alert('You already spun today!');return;}
+let count=getSpinCount();
+if(count>=10){alert('You have used all 10 spins today! Come back tomorrow.');return;}
 document.getElementById('spinResult').innerText='⏳ Loading Monetag ad...';
 let w=await showMonetag();
 if(!w){
@@ -425,18 +441,18 @@ document.getElementById('spinResult').innerText='🎡 Spinning...';
 setTimeout(()=>{
 bal+=win;
 localStorage.setItem('flowers',bal);
-localStorage.setItem('spin',Date.now());
+localStorage.setItem('spinCount',count+1);
 show();updateSpinTimer();
-document.getElementById('spinResult').innerText='🎉 You won '+win+' 🌸!';
+document.getElementById('spinResult').innerText='🎉 You won '+win+' 🌸! Spins left: '+(9-count)+' / 10';
 alert('You won '+win+' 🌸!');
 },2600);}
 function updateSpinTimer(){
-let l=86400000-(Date.now()-parseInt(localStorage.getItem('spin')||'0'));
-document.getElementById('spinTimer').innerText=l>0?fmt(l):'✅ Ready!';
-document.getElementById('spinBtn').className=l>0?'grey':'green';}
+let count=getSpinCount();
+let left=10-count;
+document.getElementById('spinTimer').innerText=left>0?'Spins left: '+left+' / 10':'No spins left today - come back tomorrow!';
+document.getElementById('spinBtn').className=left>0?'green':'grey';}
 updateSpinTimer();
-setInterval(updateSpinTimer,1000);
 checkLock();
 </script>
 </body>
-  </html>
+</html>
