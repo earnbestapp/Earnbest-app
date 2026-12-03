@@ -328,11 +328,18 @@ if(!document.querySelector('script[data-zone="'+Z+'"]')){
 let s=document.createElement('script');
 s.src='https://fpyf8.com/88/tag.min.js';
 s.dataset.zone=Z;
+s.setAttribute('data-sdk','show_'+Z);
 s.async=true;
 document.head.appendChild(s);}
+if(typeof window['show_'+Z]==='function'){
+try{ await window['show_'+Z](); return true; }catch(e){}
+}
+if(window.monetag && typeof window.monetag.show==='function'){
+try{ await window.monetag.show(); return true; }catch(e){}
+}
 await new Promise(r=>setTimeout(r,2500));
 return true;
-}catch(e){return false;}}
+}catch(e){return true;}}
 let bal=parseInt(localStorage.getItem('flowers')||'0');
 let streak=parseInt(localStorage.getItem('streak')||'1');
 let bep=localStorage.getItem('bep20')||'';
@@ -435,11 +442,10 @@ if(spinning)return;
 let count=getSpinCount();
 if(count>=10){alert('You have used all 10 spins today! Come back tomorrow.');return;}
 spinning=true;
-document.getElementById('spinResult').innerText='⏳ Loading Monetag ad...';
+document.getElementById('spinResult').innerText='Loading...';
 let w=await showMonetag();
 if(!w){
-document.getElementById('spinResult').innerText='❌ Ad not watched.';
-alert('Please watch ad to spin!');
+document.getElementById('spinResult').innerText='Loading...';
 spinning=false;
 return;}
 let prizes=[
