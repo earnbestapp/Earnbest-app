@@ -256,7 +256,7 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <p id="spinResult" style="font-weight:bold;color:#059669"></p>
 </div>
 <div class="card">
-<h2>🎁 Daily Claim - FREE ✅</h2>
+<h2>🎁 Check in </h2>
 <p>Get <b>5 🌸</b> every day - <b>No Ad Needed!</b></p>
 <div class="timer" id="dailyTimer">Ready!</div>
 <button class="green" id="dailyBtn" onclick="claim('daily',5,86400000)">Claim Daily FREE</button>
@@ -278,14 +278,33 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <div id="page-tasks" class="page">
 <div class="card">
 <h2>🎯 Tasks</h2>
-<div class="task"><span>📤 Share App</span><b>+5 🌸</b></div>
+<div class="card">
+<h2>🎯 Tasks</h2>
 <a href="https://t.me/EarnBestMiningApp" target="_blank" style="text-decoration:none;color:inherit">
 <div class="task"><span>📢 Join Telegram Channel</span><b>+10 🌸 →</b></div>
 </a>
 <div class="task"><span>⭐ Follow on X</span><b>+5 🌸</b></div>
-<div class="task" onclick="claim('bonusAd',2,3600000)" style="cursor:pointer">
-<span>📺 Watch Bonus Ad</span><b>+2 🌸 →</b></div>
-<button class="green" onclick="alert('Task completed! +5 Flowers')">Claim Task Reward</button>
+<a href="https://youtube.com/@EarnBestMiningApp" target="_blank" style="text-decoration:none;color:inherit">
+<div class="task"><span>▶️ Subscribe on YouTube</span><b>+5 🌸 →</b></div>
+</a>
+</div>
+<div class="card">
+<h2>📺 Watch Bonus Ad</h2>
+<p>Watch ad, get <b>+2 🌸</b>. Wait <b>10 mins</b> before next ad.</p>
+<div class="timer" id="bonusAdTimer">Ready!</div>
+<button class="green" id="bonusAdBtn" onclick="watchBonusAd()">📺 Watch Bonus Ad +2 🌸</button>
+</div>
+<div class="card">
+<h2>▶️ YouTube Watch - 15 🌺</h2>
+<p>1. Watch our latest video on YouTube<br>2. Find the secret code in the video<br>3. Enter code below to unlock claim</p>
+<a href="https://youtube.com/@EarnBestMiningApp" target="_blank" style="text-decoration:none">
+<button class="green" style="background:linear-gradient(90deg,#dc2626,#ef4444)">▶️ Watch on YouTube</button>
+</a>
+<input id="ytCode" placeholder="Enter code from video e.g. EB2026">
+<button class="green" onclick="verifyYoutubeCode()" style="background:linear-gradient(90deg,#0ea5e9,#22d3ee)">🔑 Verify Code</button>
+<p id="ytStatus" style="color:#059669;font-weight:bold"></p>
+<button class="green" id="ytClaimBtn" onclick="claimYoutubeReward()" style="display:none">🎁 Claim 15 🌺</button>
+</div>
 </div>
 <div class="card">
 <h2>👥 Your Referral Link</h2>
