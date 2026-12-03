@@ -27,4 +27,107 @@ input{width:100%;padding:13px;border:2px solid #d1fae5;border-radius:12px;margin
 .dots{text-align:center;margin-top:8px}
 .dot{display:inline-block;width:8px;height:8px;background:rgba(255,255,255,.5);border-radius:50%;margin:0 3px}
 .dot.on{background:#fff;width:22px;border-radius:5px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;padding:8px 0 12px;box-shadow:0 -5px 20px rgba(0,0,0,.3);z-index:99}
+.nav{text-align:center;color:#64748b;font-size:12px;cursor:pointer}
+.nav.active{color:#059669;font-weight:900}
+.nav b{font-size:22px;display:block}
+.refbox{background:#ecfdf5;border:2px dashed #059669;padding:12px;border-radius:12px;word-break:break-all;font-size:13px;color:#065f46}
+.badge{display:inline-block;background:#d1fae5;color:#065f46;padding:6px 12px;border-radius:20px;font-weight:bold;margin:4px}
+</style>
+</head>
+<body>
+<h1>EarnBestApp</h1><div class="sub">Earn Flowers • Watch Ads • Grow Daily</div>
+
+<!-- HOME - NO BALANCE HERE -->
+<div id="page-home" class="page active">
+<div class="slides"><div class="slide-track" id="track">
+<div class="slide"><h3>🌸 Welcome to EarnBestApp</h3><p>Earn Flowers every day by claiming, mining and doing tasks. No investment needed!</p></div>
+<div class="slide"><h3>⛏️ How To Earn</h3><p>1. Daily Claim = 5 🌸<br>2. 1 Hour Mining = 10 🌸<br>3. 4 Hour Mining = 40 🌸</p></div>
+<div class="slide"><h3>👥 Invite & Earn More</h3><p>Invite friends and get 20 🌸 per friend + bonus from their mining!</p></div>
+<div class="slide"><h3>💰 Withdrawal</h3><p><b>Withdrawal opens after season ends</b><br>Season lasts 4 months. Keep mining!</p></div>
+</div></div>
+<div class="dots" id="dots"></div>
+<div class="card"><h2>📢 Latest News</h2><p>Season 1 is LIVE! Claim daily to keep your streak. Withdrawal opens after season ends.</p><button class="green" onclick="alert('Season 1: Earn Flowers by mining daily. At the end of 4 months, withdrawal opens for all users. Keep your streak!')">Read more</button></div>
+<div class="card"><h2>🏆 Season 1 Info</h2><p>Season lasts <b>4 Months</b>. Mine as much as you can. Your Flowers are saved. At the end of season, withdrawal opens.</p></div>
+</div>
+
+<!-- MINE - STREAK + SEASON HERE ONLY -->
+<div id="page-mine" class="page">
+<div style="text-align:center;margin:12px 0"><span class="badge">🔥 Streak: <span id="streakTxt">Day 1</span></span> <span class="badge">🏆 Season 1</span></div>
+<div class="card"><h2>🎁 Daily Claim</h2><p>Get <b>5 🌸 Flowers</b> every day</p><div class="timer" id="dailyTimer">Ready!</div><button class="green" id="dailyBtn" onclick="claim('daily',5,86400000)">Claim Daily Rewards</button></div>
+<div class="card"><h2>⚡ 1 Hour Mining</h2><p>Get <b>10 🌸 Flowers</b> every hour</p><div class="timer" id="mine1Timer">Ready!</div><button class="green" id="mine1Btn" onclick="claim('mine1',10,3600000)">1 Hours Mining</button></div>
+<div class="card"><h2>⛏️ 4 Hours Mining</h2><p>Get <b>40 🌸 Flowers</b> every 4 hours</p><div class="timer" id="mine4Timer">Ready!</div><button class="green" id="mine4Btn" onclick="claim('mine4',40,14400000)">4 Hours Mining</button></div>
+</div>
+
+<!-- TASKS -->
+<div id="page-tasks" class="page">
+<div class="card"><h2>🎯 Tasks</h2>
+<div class="task"><span>📤 Share App</span><b>+5 🌸</b></div>
+<div class="task"><span>📢 Join Telegram Channel</span><b>+10 🌸</b></div>
+<div class="task"><span>⭐ Follow on X</span><b>+5 🌸</b></div>
+<div class="task"><span>📺 Watch Bonus Ad</span><b>+2 🌸</b></div>
+<button class="green" onclick="alert('Task completed! +5 Flowers')">Claim Task Reward</button></div>
+<div class="card"><h2>👥 Your Referral Link</h2><p>Share this link, earn 20 🌸 per friend!</p><div class="refbox" id="refLink">https://t.me/EarnBestAppBot?start=YOUR_ID</div><button class="green" onclick="copyRef()">Copy Referral Link</button></div>
+<div class="card"><h2>💰 Referral Bonus</h2><p>Friends Invited: <b id="refCount">0</b></p><p>Referral Bonus Earned: <b id="refBonus">0 🌸</b></p></div>
+</div>
+
+<!-- WALLET - BALANCE ONLY HERE -->
+<div id="page-wallet" class="page">
+<div class="bal-card"><div>YOUR BALANCE</div><div class="bal" id="balWallet">0 🌸</div><p style="color:#64748b">Withdrawal opens after season ends<br>Season lasts 4 months</p></div>
+<div class="card"><h2>👛 Your BEP20 Address</h2><p>Paste your BNB / USDT BEP20 wallet address here to receive payment when season ends.</p><input id="bep20" placeholder="0x... Your BEP20 Address"><button class="green" onclick="saveWallet()">Save Wallet Address</button><p id="savedWallet" style="color:#059669;font-weight:bold"></p></div>
+</div>
+
+<div class="bottom">
+<div class="nav active" id="nav-home" onclick="go('home')"><b>🏠</b>Home</div>
+<div class="nav" id="nav-mine" onclick="go('mine')"><b>⛏️</b>Mine</div>
+<div class="nav" id="nav-tasks" onclick="go('tasks')"><b>🎯</b>Tasks</div>
+<div class="nav" id="nav-wallet" onclick="go('wallet')"><b>👛</b>Wallet</div>
+</div>
+
+<script>
+if(window.Telegram && Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
+let bal=parseInt(localStorage.getItem('flowers')||'0');
+let streak=parseInt(localStorage.getItem('streak')||'1');
+let bep=localStorage.getItem('bep20')||'';
+if(bep){document.getElementById('bep20').value=bep;document.getElementById('savedWallet').innerText='✅ Saved: '+bep;}
+function go(p){
+ document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+ document.getElementById('page-'+p).classList.add('active');
+ document.querySelectorAll('.nav').forEach(e=>e.classList.remove('active'));
+ document.getElementById('nav-'+p).classList.add('active');
+ window.scrollTo(0,0);
+}
+function show(){
+ document.getElementById('balWallet').innerText=bal+' 🌸';
+ document.getElementById('streakTxt').innerText='Day '+streak;
+}
+function claim(k,amt,cd){
+ let last=parseInt(localStorage.getItem(k)||'0');
+ if(Date.now()-last<cd){alert('Wait for timer!');return;}
+ bal+=amt; localStorage.setItem('flowers',bal); localStorage.setItem(k,Date.now());
+ if(k=='daily'){streak++; localStorage.setItem('streak',streak);}
+ show(); updateTimers(); alert('You got '+amt+' 🌸 Flowers!');
+}
+function fmt(ms){if(ms<=0)return '✅ Ready!';let s=Math.floor(ms/1000);return 'Next in '+Math.floor(s/3600)+'h '+Math.floor((s%3600)/60)+'m '+(s%60)+'s';}
+function updateTimers(){
+ let now=Date.now();
+ let d=86400000-(now-parseInt(localStorage.getItem('daily')||'0'));
+ let m1=3600000-(now-parseInt(localStorage.getItem('mine1')||'0'));
+ let m4=14400000-(now-parseInt(localStorage.getItem('mine4')||'0'));
+ document.getElementById('dailyTimer').innerText=fmt(d);
+ document.getElementById('mine1Timer').innerText=fmt(m1);
+ document.getElementById('mine4Timer').innerText=fmt(m4);
+ document.getElementById('dailyBtn').className=d>0?'grey':'green';
+ document.getElementById('mine1Btn').className=m1>0?'grey':'green';
+ document.getElementById('mine4Btn').className=m4>0?'grey':'green';
+}
+function copyRef(){let t=document.getElementById('refLink').innerText;navigator.clipboard.writeText(t);alert('Referral link copied!');}
+function saveWallet(){let v=document.getElementById('bep20').value.trim();if(!v.startsWith('0x')||v.length<10){alert('Enter valid BEP20 address starting with 0x');return;}localStorage.setItem('bep20',v);document.getElementById('savedWallet').innerText='✅ Saved: '+v;alert('Wallet Saved!');}
+let slideIdx=0;let dotsEl=document.getElementById('dots');
+for(let i=0;i<4;i++){dotsEl.innerHTML+='<span class="dot'+(i==0?' on':'')+'" onclick="showSlide('+i+')"></span>';}
+function showSlide(i){slideIdx=i;document.getElementById('track').style.transform='translateX(-'+(i*100)+'%)';document.querySelectorAll('.dot').forEach((d,j)=>d.className='dot'+(j==i?' on':''));}
+setInterval(()=>{showSlide((slideIdx+1)%4)},4000);
+show(); updateTimers(); setInterval(updateTimers,1000);
+</script>
+</body>
+</html>
