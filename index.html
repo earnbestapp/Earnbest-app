@@ -1,96 +1,76 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script src="https://quge5.com/88/tag.min.js" data-zone="319463" async data-cfasync="false"></script>
-
-<meta name="monetag" content="f0719daf18beefcef7183fa782930ba7">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<title>EarnBestApp</title>
+<title>EarnBestApp 🌸</title>
 <style>
-body{background:#0f172a;color:white;font-family:sans-serif;text-align:center;padding:15px}
-.card{background:#1e293b;padding:15px;border-radius:15px;margin:12px 0}
-button{background:#22c55e;color:white;border:0;padding:12px 20px;border-radius:10px;font-size:16px;width:100%}
-button:disabled{background:#475569}
-.balance{font-size:32px;color:#facc15}
-.small{color:#94a3b8;font-size:13px}
+body{background:#0f172a;color:#fff;font-family:Arial;text-align:center;margin:0;padding:20px}
+.card{background:#1e293b;border-radius:16px;padding:20px;margin:15px 0}
+h1{font-size:28px} .bal{font-size:36px;color:#facc15;font-weight:bold}
+button{width:100%;padding:14px;border:0;border-radius:12px;font-size:17px;font-weight:bold;margin-top:10px}
+.green{background:#22c55e;color:#fff} .grey{background:#475569;color:#cbd5e1}
+.timer{color:#94a3b8;margin:8px 0}
 </style>
 </head>
 <body>
-<h2>🌸 EarnBestApp</h2>
-<div class="balance"><span id="bal">0</span> Coins</div>
-<div class="small">Streak: Day <span id="streak">1</span> | Season 1</div>
+<h1>🌸 EarnBestApp</h1>
+<div class="bal" id="bal">0 🌸 Flowers</div>
+<div id="streak">Streak: Day 1 | Season 1</div>
 
 <div class="card">
-<h3>🎁 Daily Claim</h3>
-<p>Get <b><span id="dailyReward">5</span> Coins</b></p>
-<p class="small" id="dailyTimer"></p>
-<button id="dailyBtn" onclick="claimDaily()">Watch 3 Ads & Claim</button>
+<h2>🎁 Daily Claim</h2><p>Get 10 🌸 Flowers</p>
+<div class="timer" id="dailyTimer"></div>
+<button class="green" id="dailyBtn" onclick="claim('daily',10,86400000)">Watch 3 Ads & Claim</button>
 </div>
 
 <div class="card">
-<h3>⛏️ 4-Hour Mining</h3>
-<p>Get <b>40 Coins</b></p>
-<p class="small" id="timer4">Ready!</p>
-<button id="btn4" onclick="startMining(4,40,3)">Watch 3 Ads & Mine</button>
+<h2>⛏️ 4-Hour Mining</h2><p>Get 40 🌸 Flowers</p>
+<div class="timer" id="mine4Timer">Ready!</div>
+<button class="green" id="mine4Btn" onclick="claim('mine4',40,14400000)">Watch 3 Ads & Mine</button>
 </div>
 
 <div class="card">
-<h3>⚡ 1-Hour Mining</h3>
-<p>Get <b>10 Coins</b></p>
-<p class="small" id="timer1">Ready!</p>
-<button id="btn1" onclick="startMining(1,10,2)">Watch 2 Ads & Mine</button>
+<h2>⚡ 1-Hour Mining</h2><p>Get 10 🌸 Flowers</p>
+<div class="timer" id="mine1Timer">Ready!</div>
+<button class="green" id="mine1Btn" onclick="claim('mine1',10,3600000)">Watch 3 Ads & Mine</button>
 </div>
 
 <script>
-Telegram.WebApp.ready(); Telegram.WebApp.expand();
-let data = JSON.parse(localStorage.getItem('earnbest') || '{"bal":0,"streak":1,"lastDaily":0,"last4":0,"last1":0}');
-function save(){ localStorage.setItem('earnbest', JSON.stringify(data)); update(); }
-function update(){
-  document.getElementById('bal').innerText = data.bal;
-  document.getElementById('streak').innerText = data.streak;
-  let rewards=[0,5,10,15,20,25,30,50];
-  document.getElementById('dailyReward').innerText = rewards[data.streak] || 5;
+if(window.Telegram && Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
+// Load balance
+let bal = parseInt(localStorage.getItem('flowers')||'0');
+let streak = parseInt(localStorage.getItem('streak')||'1');
+function show(){document.getElementById('bal').innerText=bal+' 🌸 Flowers';document.getElementById('streak').innerText='Streak: Day '+streak+' | Season 1';}
+function claim(key,amt,cooldown){
+  let last = parseInt(localStorage.getItem(key)||'0');
+  if(Date.now()-last < cooldown){alert('Wait for timer to finish!');return;}
+  // TODO: Put your Ad code here - show 3 ads then:
+  bal+=amt; localStorage.setItem('flowers',bal);
+  localStorage.setItem(key,Date.now());
+  if(key=='daily'){streak++; localStorage.setItem('streak',streak);}
+  show(); updateTimers(); alert('You got '+amt+' 🌸 Flowers!');
 }
-async function showAds(count){
-  for(let i=0;i<count;i++){
-    try{ await show_12404146(); }catch(e){ await new Promise(r=>setTimeout(r,1000)); }
-  }
+function fmt(ms){
+  if(ms<=0) return 'Ready!';
+  let s=Math.floor(ms/1000); let h=Math.floor(s/3600); let m=Math.floor((s%3600)/60); let sec=s%60;
+  return 'Next in '+h+'h '+m+'m '+sec+'s';
 }
-async function claimDaily(){
-  let now = Date.now();
-  let last = data.lastDaily;
-  let dayDiff = Math.floor((now - last)/(1000*60*60*24));
-  if(last!==0 && dayDiff===0){ alert("Come back tomorrow!"); return; }
-  if(last!==0 && dayDiff>1){ data.streak=1; } // Missed day = reset
-  await showAds(3);
-  let rewards=[0,5,10,15,20,25,30,50];
-  let reward = rewards[data.streak] || 5;
-  data.bal += reward; data.lastDaily = now;
-  data.streak = data.streak>=7 ? 1 : data.streak+1;
-  save(); alert("You got "+reward+" coins!");
-}
-async function startMining(hours, reward, adCount){
-  let key = hours===4 ? 'last4':'last1';
-  let now = Date.now();
-  if(now - data[key] < hours*60*60*1000){ alert("Wait for timer!"); return; }
-  await showAds(adCount);
-  data.bal += reward; data[key]=now; save();
-  alert("You mined "+reward+" coins!");
-}
-update();
-setInterval(()=>{
+function updateTimers(){
   let now=Date.now();
-  let t4 = 4*60*60*1000 - (now-data.last4);
-  let t1 = 1*60*60*1000 - (now-data.last1);
-  document.getElementById('timer4').innerText = t4>0 ? "Next in "+Math.floor(t4/3600000)+"h "+Math.floor((t4%3600000)/60000)+"m" : "Ready!";
-  document.getElementById('timer1').innerText = t1>0 ? "Next in "+Math.floor(t1/60000)+"m" : "Ready!";
-  document.getElementById('btn4').disabled = t4>0;
-  document.getElementById('btn1').disabled = t1>0;
-},1000);
+  let d=86400000-(now-parseInt(localStorage.getItem('daily')||'0'));
+  let m4=14400000-(now-parseInt(localStorage.getItem('mine4')||'0'));
+  let m1=3600000-(now-parseInt(localStorage.getItem('mine1')||'0'));
+  document.getElementById('dailyTimer').innerText=fmt(d);
+  document.getElementById('mine4Timer').innerText=fmt(m4);
+  document.getElementById('mine1Timer').innerText=fmt(m1);
+  document.getElementById('dailyBtn').className = d>0?'grey':'green';
+  document.getElementById('mine4Btn').className = m4>0?'grey':'green';
+  document.getElementById('mine1Btn').className = m1>0?'grey':'green';
+}
+show(); updateTimers();
+setInterval(updateTimers,1000); // THIS makes it count down every second
 </script>
-
 </body>
-
 </html>
