@@ -53,11 +53,27 @@ input{width:100%;padding:13px;border:2px solid #d1fae5;border-radius:12px;margin
 
 <!-- MINE - STREAK + SEASON HERE ONLY -->
 <div id="page-mine" class="page">
+<!-- MINE - LOCKED UNTIL JOIN -->
+<div id="page-mine" class="page">
 <div style="text-align:center;margin:12px 0"><span class="badge">🔥 Streak: <span id="streakTxt">Day 1</span></span> <span class="badge">🏆 Season 1</span></div>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen" class="card" style="text-align:center;border:3px solid #059669">
+<h2>🔒 Mining Locked</h2>
+<p>You MUST join our official channel to start mining.</p>
+<p><b>Step 1:</b> Join Channel<br><b>Step 2:</b> Come back and tap "I Have Joined"</p>
+<a href="https://t.me/EarnBestMiningApp" target="_blank"><button class="green">📢 Join Official Channel</button></a>
+<button class="green" onclick="unlockMining()" style="background:linear-gradient(90deg,#f59e0b,#f97316)">✅ I Have Joined - Unlock Mining</button>
+<p style="font-size:12px">We check your honesty. Fake joins = no payment at season end.</p>
+</div>
+
+<!-- MINING CARDS - HIDDEN UNTIL JOIN -->
+<div id="miningContent" style="display:none">
 <div class="card"><h2>🎁 Daily Claim</h2><p>Get <b>5 🌸 Flowers</b> every day</p><div class="timer" id="dailyTimer">Ready!</div><button class="green" id="dailyBtn" onclick="claim('daily',5,86400000)">Claim Daily Rewards</button></div>
 <div class="card"><h2>⚡ 1 Hour Mining</h2><p>Get <b>10 🌸 Flowers</b> every hour</p><div class="timer" id="mine1Timer">Ready!</div><button class="green" id="mine1Btn" onclick="claim('mine1',10,3600000)">1 Hours Mining</button></div>
 <div class="card"><h2>⛏️ 4 Hours Mining</h2><p>Get <b>40 🌸 Flowers</b> every 4 hours</p><div class="timer" id="mine4Timer">Ready!</div><button class="green" id="mine4Btn" onclick="claim('mine4',40,14400000)">4 Hours Mining</button></div>
 </div>
+                                                                                                                                    </div>
 
 <!-- TASKS -->
 <div id="page-tasks" class="page">
