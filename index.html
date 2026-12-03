@@ -7,35 +7,29 @@
 <title>EarnBestApp 🌸</title>
 <style>
 *{box-sizing:border-box}
-body{background:linear-gradient(180deg,#7c3aed,#db2777,#f59e0b);color:#fff;font-family:Arial;margin:0;padding:16px;min-height:100vh}
-.top{text-align:center;padding:10px}
-.logo{font-size:60px;animation:bounce 2s infinite}
-@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-h1{margin:5px 0;font-size:30px}
+body{background:linear-gradient(180deg,#052e22,#065f46,#10b981);color:#fff;font-family:Arial;margin:0;padding:16px;min-height:100vh}
+.top{text-align:center;padding:14px 10px 6px}
+h1{margin:5px 0;font-size:32px}
 .sub{opacity:.9}
-.bal-card{background:rgba(255,255,255,.95);color:#1e293b;border-radius:20px;padding:20px;text-align:center;margin:15px 0;box-shadow:0 10px 30px rgba(0,0,0,.3)}
-.bal{font-size:42px;font-weight:900;color:#db2777}
-.progress{height:10px;background:#e2e8f0;border-radius:10px;overflow:hidden;margin:10px 0}
-#bar{height:100%;width:0%;background:linear-gradient(90deg,#7c3aed,#db2777);transition:width .5s}
+.bal-card{background:#fff;color:#1e293b;border-radius:20px;padding:20px;text-align:center;margin:15px 0;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.bal{font-size:42px;font-weight:900;color:#059669}
 .stats{display:flex;gap:10px}
-.stat{flex:1;background:rgba(255,255,255,.2);border-radius:14px;padding:12px;text-align:center}
+.stat{flex:1;background:rgba(255,255,255,.18);border-radius:14px;padding:12px;text-align:center}
 .card{background:#fff;color:#1e293b;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 .card h2{margin:0}.card p{color:#64748b}
-.timer{font-weight:bold;color:#7c3aed;background:#f3e8ff;padding:8px;border-radius:10px;text-align:center}
+.timer{font-weight:bold;color:#065f46;background:#d1fae5;padding:8px;border-radius:10px;text-align:center}
 button{width:100%;padding:14px;border:0;border-radius:14px;font-size:17px;font-weight:900;margin-top:10px;cursor:pointer}
-.green{background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff}
+.green{background:linear-gradient(90deg,#059669,#10b981);color:#fff}
 .grey{background:#cbd5e1;color:#64748b}
 .task{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:12px;margin:8px 0}
 </style>
 </head>
 <body>
-<div class="top"><div class="logo">🌸</div><h1>EarnBestApp</h1><div class="sub">Earn Flowers • Watch Ads • Grow Daily</div></div>
+<div class="top"><h1>EarnBestApp</h1><div class="sub">Earn Flowers • Watch Ads • Grow Daily</div></div>
 
 <div class="bal-card">
 <div>YOUR BALANCE</div>
 <div class="bal" id="bal">0 🌸</div>
-<div class="progress"><div id="bar"></div></div>
-<div id="nextGoal">Next Goal: 100 🌸</div>
 </div>
 
 <div class="stats">
@@ -44,25 +38,22 @@ button{width:100%;padding:14px;border:0;border-radius:14px;font-size:17px;font-w
 <div class="stat">👥<br><b>0</b><br>Friends</div>
 </div>
 
-<!-- 1st: DAILY 5 -->
 <div class="card">
 <h2>🎁 1. Daily Claim</h2><p>Get <b>5 🌸 Flowers</b> every day</p>
 <div class="timer" id="dailyTimer">Ready!</div>
-<button class="green" id="dailyBtn" onclick="claim('daily',5,86400000)">▶ Watch 3 Ads & Claim 5 🌸</button>
+<button class="green" id="dailyBtn" onclick="claim('daily',5,86400000)">Claim Daily Rewards</button>
 </div>
 
-<!-- 2nd: HOURLY 10 -->
 <div class="card">
 <h2>⚡ 2. Hourly Mining</h2><p>Get <b>10 🌸 Flowers</b> every hour</p>
 <div class="timer" id="mine1Timer">Ready!</div>
-<button class="green" id="mine1Btn" onclick="claim('mine1',10,3600000)">▶ Watch 3 Ads & Mine 10 🌸</button>
+<button class="green" id="mine1Btn" onclick="claim('mine1',10,3600000)">1 Hours Mining</button>
 </div>
 
-<!-- 3rd: 4-HOUR 40 -->
 <div class="card">
 <h2>⛏️ 3. 4-Hour Mining</h2><p>Get <b>40 🌸 Flowers</b> every 4 hours</p>
 <div class="timer" id="mine4Timer">Ready!</div>
-<button class="green" id="mine4Btn" onclick="claim('mine4',40,14400000)">▶ Watch 3 Ads & Mine 40 🌸</button>
+<button class="green" id="mine4Btn" onclick="claim('mine4',40,14400000)">4 Hours Mining</button>
 </div>
 
 <div class="card">
@@ -80,8 +71,6 @@ let streak=parseInt(localStorage.getItem('streak')||'1');
 function show(){
  document.getElementById('bal').innerText=bal+' 🌸';
  document.getElementById('streakTxt').innerText='Day '+streak;
- document.getElementById('bar').style.width=Math.min(bal,100)+'%';
- document.getElementById('nextGoal').innerText= bal>=100 ? '🎉 Goal Reached! Keep Going!' : 'Next Goal: 100 🌸 ('+(100-bal)+' left)';
 }
 function claim(k,amt,cd){
  let last=parseInt(localStorage.getItem(k)||'0');
