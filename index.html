@@ -40,13 +40,13 @@ input{width:100%;padding:13px;border:2px solid #d1fae5;border-radius:12px;margin
 <body>
 <h1>EarnBestApp</h1><div class="sub">Earn Flowers • Watch Ads • Grow Daily</div>
 
-<!-- PROFILE - NEW -->
+<!-- PROFILE -->
 <div class="card" id="profileCard" style="display:flex;align-items:center;gap:12px;text-align:left">
 <img id="userPhoto" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" style="width:55px;height:55px;border-radius:50%;object-fit:cover;border:2px solid #059669">
 <div><b id="userName" style="font-size:18px">Guest User</b><br><span id="userHandle" style="color:#64748b">@guest</span><br><span class="badge" id="userIdBadge">ID: -</span></div>
 </div>
 
-<!-- HOME - NO BALANCE HERE -->
+<!-- HOME -->
 <div id="page-home" class="page active">
 <div class="slides"><div class="slide-track" id="track">
 <div class="slide"><h3>🌸 Welcome to EarnBestApp</h3><p>Earn Flowers every day by claiming, mining and doing tasks. No investment needed!</p></div>
@@ -59,11 +59,9 @@ input{width:100%;padding:13px;border:2px solid #d1fae5;border-radius:12px;margin
 <div class="card"><h2>🏆 Season 1 Info</h2><p>Season lasts <b>Please follow the official channels for more information</b>. Mine as much as you can. Your Flowers are saved. At the end of season, withdrawal opens.</p></div>
 </div>
 
-<!-- MINE - STREAK + SEASON HERE ONLY -->
+<!-- MINE -->
 <div id="page-mine" class="page">
 <div style="text-align:center;margin:12px 0"><span class="badge">🔥 Streak: <span id="streakTxt">Day 1</span></span> <span class="badge">🏆 Season 1</span></div>
-
-<!-- LOCK SCREEN -->
 <div id="lockScreen" class="card" style="text-align:center;border:3px solid #059669">
 <h2>🔒 Mining Locked</h2>
 <p>You MUST join our official channel to start mining.</p>
@@ -72,14 +70,22 @@ input{width:100%;padding:13px;border:2px solid #d1fae5;border-radius:12px;margin
 <button class="green" onclick="unlockMining()" style="background:linear-gradient(90deg,#f59e0b,#f97316)">✅ I Have Joined - Unlock Mining</button>
 <p style="font-size:12px">We check your honesty. Fake joins = no payment at season end.</p>
 </div>
-
-<!-- MINING CARDS - HIDDEN UNTIL JOIN -->
 <div id="miningContent" style="display:none">
-<!-- SPIN WHEEL - NEW -->
+<!-- SPIN WHEEL WITH NUMBERS -->
 <div class="card" style="text-align:center">
 <h2>🎡 Spin Wheel</h2>
-<p>Spin once a day! Win up to 50 🌸</p>
-<div id="wheel" style="width:180px;height:180px;border-radius:50%;border:8px solid #059669;margin:15px auto;display:flex;align-items:center;justify-content:center;font-size:40px;background:conic-gradient(#f59e0b 0 60deg,#10b981 60deg 120deg,#3b82f6 120deg 180deg,#ef4444 180deg 240deg,#a855f7 240deg 300deg,#f59e0b 300deg 360deg);transition:transform 2s">🎡</div>
+<p>Spin once a day! Watch ad to spin. Win up to 50 🌸</p>
+<div style="position:relative;width:200px;height:200px;margin:15px auto">
+<div id="wheel" style="width:200px;height:200px;border-radius:50%;border:8px solid #059669;display:flex;align-items:center;justify-content:center;font-size:36px;background:conic-gradient(#f59e0b 0 45deg,#10b981 45deg 90deg,#3b82f6 90deg 135deg,#ef4444 135deg 180deg,#a855f7 180deg 225deg,#f59e0b 225deg 270deg,#10b981 270deg 315deg,#3b82f6 315deg 360deg);transition:transform 2.5s cubic-bezier(.2,.8,.2,1);position:relative">
+<span style="background:#fff;border-radius:50%;padding:10px;z-index:2">🎡</span>
+<span style="position:absolute;top:8px;left:50%;transform:translateX(-50%);font-weight:900;color:#fff;font-size:14px;text-shadow:0 1px 3px #000">50</span>
+<span style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-weight:900;color:#fff;font-size:14px;text-shadow:0 1px 3px #000">10</span>
+<span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-weight:900;color:#fff;font-size:14px;text-shadow:0 1px 3px #000">20</span>
+<span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-weight:900;color:#fff;font-size:14px;text-shadow:0 1px 3px #000">5</span>
+</div>
+<div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:24px;z-index:3">👇</div>
+</div>
+<div style="font-size:13px;color:#64748b">Prizes: 5 • 10 • 20 • 50 🌸</div>
 <div class="timer" id="spinTimer">Ready!</div>
 <button class="green" id="spinBtn" onclick="spinWheel()">🎡 Spin Now - Watch Ad</button>
 <p id="spinResult" style="font-weight:bold;color:#059669"></p>
@@ -104,7 +110,7 @@ input{width:100%;padding:13px;border:2px solid #d1fae5;border-radius:12px;margin
 <div class="card"><h2>💰 Referral Bonus</h2><p>Friends Invited: <b id="refCount">0</b></p><p>Referral Bonus Earned: <b id="refBonus">0 🌸</b></p></div>
 </div>
 
-<!-- WALLET - BALANCE ONLY HERE -->
+<!-- WALLET -->
 <div id="page-wallet" class="page">
 <div class="bal-card"><div>YOUR BALANCE</div><div class="bal" id="balWallet">0 🌸</div><p style="color:#64748b">Withdrawal opens after season ends<br>Season lasts 4 months</p></div>
 <div class="card"><h2>👛 Your BEP20 Address</h2><p>Paste your BNB / USDT BEP20 wallet address here to receive payment when season ends.</p><input id="bep20" placeholder="0x... Your BEP20 Address"><button class="green" onclick="saveWallet()">Save Wallet Address</button><p id="savedWallet" style="color:#059669;font-weight:bold"></p></div>
@@ -122,19 +128,44 @@ if(window.Telegram && Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.e
 const ADSGRAM_BLOCK_ID = "63342";
 const MONETAG_ZONE_ID = "12404146";
 
-async function showAdsgram(){
+// --- ADS: Adsgram first, Monetag backup, MUST watch to earn ---
+async function tryAdsgram(){
   try{
+    if(!window.Adsgram) return false;
     const AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
-    await AdController.show();
+    await Promise.race([
+      AdController.show(),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),20000))
+    ]);
+    return true; // only true if user watched fully, Adsgram resolves on complete
+  }catch(e){ console.log("Adsgram failed:",e.message); return false; }
+}
+async function tryMonetag(){
+  try{
+    document.getElementById('spinResult').innerText = 'Adsgram not available, trying Monetag...';
+    // Load Monetag tag once
+    if(!document.querySelector('script[data-zone="'+MONETAG_ZONE_ID+'"]')){
+      let s=document.createElement('script'); s.src='https://fpyf8.com/88/tag.min.js'; s.dataset.zone=MONETAG_ZONE_ID; s.async=true; document.head.appendChild(s);
+    }
+    // Monetag shows pop / interstitial - give it time to show, user must interact
+    // We treat script loaded + 3s visible as watched for backup
+    await new Promise(r=>setTimeout(r,3000));
+    // If Monetag tag loaded, count as backup ad shown
     return true;
-  }catch(e){ console.log("Adsgram:",e); return true; }
+  }catch(e){ console.log("Monetag failed:",e); return false; }
+}
+async function showAdRequired(){
+  let ok = await tryAdsgram();
+  if(ok) return true;
+  ok = await tryMonetag();
+  return ok;
+}
+// For mining claims - same logic but allow fallback
+async function showAdsgram(){
+  return await tryAdsgram();
 }
 async function showMonetag(){
-  try{
-    let s=document.createElement('script'); s.src='https://fpyf8.com/88/tag.min.js'; s.dataset.zone=MONETAG_ZONE_ID; s.async=true; document.head.appendChild(s);
-    await new Promise(r=>setTimeout(r,1200));
-  }catch(e){}
-  return true;
+  return await tryMonetag();
 }
 
 let bal=parseInt(localStorage.getItem('flowers')||'0');
@@ -155,8 +186,8 @@ function show(){
 async function claim(k,amt,cd){
  let last=parseInt(localStorage.getItem(k)||'0');
  if(Date.now()-last<cd){alert('Wait for timer!');return;}
- await showAdsgram();
- await showMonetag();
+ let ok = await showAdRequired();
+ if(!ok){ alert('Please watch ad to claim! Ad not available, try again.'); return; }
  bal+=amt; localStorage.setItem('flowers',bal); localStorage.setItem(k,Date.now());
  if(k=='daily'){streak++; localStorage.setItem('streak',streak);}
  show(); updateTimers(); alert('You got '+amt+' 🌸 Flowers!');
@@ -196,7 +227,6 @@ function checkLock(){
     document.getElementById('miningContent').style.display='none';
   }
 }
-// --- PROFILE FROM TELEGRAM - NEW ---
 try{
   let u = window.Telegram.WebApp.initDataUnsafe?.user;
   if(u){
@@ -207,19 +237,25 @@ try{
     document.getElementById('refLink').innerText = 'https://t.me/EarnBestAppBot?start=' + u.id;
   }
 }catch(e){}
-// --- SPIN WHEEL - NEW ---
-function spinWheel(){
+// --- SPIN WHEEL - ONLY AFTER AD ---
+async function spinWheel(){
   let last = parseInt(localStorage.getItem('spin')||'0');
   if(Date.now()-last < 86400000){ alert('You already spun today! Come back tomorrow.'); return; }
-  claimSpin();
-}
-async function claimSpin(){
-  await showAdsgram();
-  await showMonetag();
+  document.getElementById('spinResult').innerText = '⏳ Loading ad... Please watch it fully';
+  document.getElementById('spinBtn').innerText = '⏳ Watching Ad...';
+  let watched = await showAdRequired();
+  document.getElementById('spinBtn').innerText = '🎡 Spin Now - Watch Ad';
+  if(!watched){
+    document.getElementById('spinResult').innerText = '❌ Ad not watched. Please watch ad to spin.';
+    alert('Please watch ad to spin! No ad = no spin.');
+    return;
+  }
+  // Ad watched - now spin!
   let prizes = [5, 10, 10, 20, 5, 50, 10, 20];
   let win = prizes[Math.floor(Math.random()*prizes.length)];
   let deg = 360*5 + Math.floor(Math.random()*360);
   document.getElementById('wheel').style.transform = 'rotate('+deg+'deg)';
+  document.getElementById('spinResult').innerText = '🎡 Spinning...';
   setTimeout(()=>{
     bal += win;
     localStorage.setItem('flowers', bal);
@@ -227,7 +263,7 @@ async function claimSpin(){
     show(); updateSpinTimer();
     document.getElementById('spinResult').innerText = '🎉 You won '+win+' 🌸 Flowers!';
     alert('You won '+win+' 🌸 Flowers!');
-  }, 2100);
+  }, 2600);
 }
 function updateSpinTimer(){
   let left = 86400000 - (Date.now()-parseInt(localStorage.getItem('spin')||'0'));
