@@ -8,12 +8,19 @@
 <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <title>EarnBestApp 🌸</title>
 <style>
-body{background:#0f172a;color:#fff;font-family:Arial;text-align:center;margin:0;padding:20px}
+body{background:#0f172a;color:#fff;font-family:Arial;text-align:center;margin:0;padding:20px;padding-bottom:90px}
 .card{background:#1e293b;border-radius:16px;padding:20px;margin:15px 0}
 h1{font-size:28px} .bal{font-size:36px;color:#facc15;font-weight:bold}
 button{width:100%;padding:14px;border:0;border-radius:12px;font-size:17px;font-weight:bold;margin-top:10px}
 .green{background:#22c55e;color:#fff} .grey{background:#475569;color:#cbd5e1}
 .timer{color:#94a3b8;margin:8px 0}
+.page{display:none} .page.active{display:block}
+/* BOTTOM NAV - FIXED */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#1e293b;display:flex;justify-content:space-around;padding:12px 0 18px;border-top:1px solid #334155;z-index:999}
+.nav-item{background:none;border:0;color:#94a3b8;font-size:14px;padding:5px;width:25%;cursor:pointer}
+.nav-item.active{color:#facc15;font-weight:bold}
+.nav-item span{display:block;font-size:22px}
+.small{font-size:12px;color:#94a3b8}
 </style>
 </head>
 <body>
@@ -21,82 +28,103 @@ button{width:100%;padding:14px;border:0;border-radius:12px;font-size:17px;font-w
 <div class="bal" id="bal">0 🌸 Flowers</div>
 <div id="streak">Streak: Day 1 | Season 1</div>
 
+<!-- HOME -->
+<div id="page-home" class="page active">
 <div class="card">
 <h2>🎁 Daily Claim</h2><p>Get 10 🌸 Flowers</p>
 <div class="timer" id="dailyTimer"></div>
 <button class="green" id="dailyBtn" onclick="claim('daily',10,86400000)">Watch Ads & Claim</button>
 </div>
+<div class="card"><h2>Welcome 🌸</h2><p class="small">Mine Flowers, complete Tasks, withdraw USDT every season.</p>
+<button class="green" onclick="showPage('mine')">Go to Mine ⛏️</button></div>
+<button style="background:#334155;color:#fff" onclick="resetTest()">🔄 Reset Timers (For Testing)</button>
+</div>
 
+<!-- MINE -->
+<div id="page-mine" class="page">
 <div class="card">
 <h2>⛏️ 4-Hour Mining</h2><p>Get 40 🌸 Flowers</p>
 <div class="timer" id="mine4Timer">Ready!</div>
 <button class="green" id="mine4Btn" onclick="claim('mine4',40,14400000)">Watch Ads & Mine</button>
 </div>
-
 <div class="card">
 <h2>⚡ 1-Hour Mining</h2><p>Get 10 🌸 Flowers</p>
 <div class="timer" id="mine1Timer">Ready!</div>
 <button class="green" id="mine1Btn" onclick="claim('mine1',10,3600000)">Watch Ads & Mine</button>
 </div>
+</div>
+
+<!-- TASKS -->
+<div id="page-tasks" class="page">
+<div class="card"><h2>📋 Tasks</h2><p>Watch extra ads for bonus Flowers</p>
+<button class="green" onclick="claim('task1',20,86400000)">Watch Ad +20 🌸</button>
+<button class="green" onclick="claim('task2',20,86400000)" style="margin-top:10px">Watch Ad +20 🌸</button>
+<p class="small">More tasks coming soon...</p></div>
+</div>
+
+<!-- WALLET -->
+<div id="page-wallet" class="page">
+<div class="card"><h2>👛 Wallet</h2><p>Your Flowers</p><div class="bal" id="bal2">0 🌸</div>
+<p class="small">10,000 Flowers = $1 USDT<br>Min Withdraw: $5 USDT (50,000 Flowers)<br>Next Conversion: Every 4 Months</p>
+<button class="green" onclick="alert('Withdraw opens during Conversion Week!')">Withdraw USDT</button></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+<button class="nav-item active" id="nav-home" onclick="showPage('home')"><span>🏠</span>Home</button>
+<button class="nav-item" id="nav-mine" onclick="showPage('mine')"><span>⛏️</span>Mine</button>
+<button class="nav-item" id="nav-tasks" onclick="showPage('tasks')"><span>📋</span>Tasks</button>
+<button class="nav-item" id="nav-wallet" onclick="showPage('wallet')"><span>👛</span>Wallet</button>
+</div>
 
 <script>
 if(window.Telegram && Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
-
-// === YOUR IDS ===
 const ADSGRAM_BLOCK_ID = "63342";
 const MONETAG_ZONE_ID = "12404146";
 
+function showPage(p){
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+  document.getElementById('nav-'+p).classList.add('active');
+  show();
+}
 let bal = parseInt(localStorage.getItem('flowers')||'0');
 let streak = parseInt(localStorage.getItem('streak')||'1');
-function show(){document.getElementById('bal').innerText=bal+' 🌸 Flowers';document.getElementById('streak').innerText='Streak: Day '+streak+' | Season 1';}
-
+function show(){
+  document.getElementById('bal').innerText=bal+' 🌸 Flowers';
+  document.getElementById('bal2').innerText=bal+' 🌸';
+  document.getElementById('streak').innerText='Streak: Day '+streak+' | Season 1';
+}
+function resetTest(){
+  ['daily','mine4','mine1','task1','task2'].forEach(k=>localStorage.removeItem(k));
+  updateTimers(); alert('Timers reset! You can test again now.');
+}
 async function showAdsgram(){
   try{
     const AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
-    const result = await AdController.show();
-    return true; // ad watched
-  }catch(e){ console.log("Adsgram skip:", e); return true; }
+    await AdController.show();
+    return true;
+  }catch(e){ console.log("Adsgram:",e); return true; }
 }
-
 async function showMonetag(){
-  // Monetag Interstitial via Zone 12404146
   try{
-    // This loads Monetag ad if available
-    let s = document.createElement('script');
-    s.src = 'https://fpyf8.com/88/tag.min.js';
-    s.dataset.zone = MONETAG_ZONE_ID;
-    s.async = true;
-    document.head.appendChild(s);
-    await new Promise(r=>setTimeout(r,1500));
+    let s=document.createElement('script'); s.src='https://fpyf8.com/88/tag.min.js'; s.dataset.zone=MONETAG_ZONE_ID; s.async=true; document.head.appendChild(s);
+    await new Promise(r=>setTimeout(r,1200));
   }catch(e){}
   return true;
 }
-
 async function claim(key,amt,cooldown){
   let last = parseInt(localStorage.getItem(key)||'0');
   if(Date.now()-last < cooldown){alert('Wait for timer to finish!');return;}
-  let btn = document.getElementById(key=='daily'?'dailyBtn':key=='mine4'?'mine4Btn':'mine1Btn');
-  btn.innerText = "Loading Ad... Please wait";
-  btn.disabled = true;
-
-  // 1. Adsgram Rewarded - MAIN
   await showAdsgram();
-  // 2. Monetag - EXTRA REVENUE
   await showMonetag();
-
   bal+=amt; localStorage.setItem('flowers',bal);
   localStorage.setItem(key,Date.now());
   if(key=='daily'){streak++; localStorage.setItem('streak',streak);}
-  show(); updateTimers();
-  btn.disabled = false;
-  alert('You got '+amt+' 🌸 Flowers!');
+  show(); updateTimers(); alert('You got '+amt+' 🌸 Flowers!');
 }
-
-function fmt(ms){
-  if(ms<=0) return 'Ready!';
-  let s=Math.floor(ms/1000); let h=Math.floor(s/3600); let m=Math.floor((s%3600)/60); let sec=s%60;
-  return 'Next in '+h+'h '+m+'m '+sec+'s';
-}
+function fmt(ms){ if(ms<=0) return 'Ready!'; let s=Math.floor(ms/1000); let h=Math.floor(s/3600); let m=Math.floor((s%3600)/60); let sec=s%60; return 'Next in '+h+'h '+m+'m '+sec+'s'; }
 function updateTimers(){
   let now=Date.now();
   let d=86400000-(now-parseInt(localStorage.getItem('daily')||'0'));
@@ -112,8 +140,7 @@ function updateTimers(){
   if(m4<=0) document.getElementById('mine4Btn').innerText='Watch Ads & Mine';
   if(m1<=0) document.getElementById('mine1Btn').innerText='Watch Ads & Mine';
 }
-show(); updateTimers();
-setInterval(updateTimers,1000);
+show(); updateTimers(); setInterval(updateTimers,1000);
 </script>
 </body>
 </html>
