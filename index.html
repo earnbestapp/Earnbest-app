@@ -717,10 +717,11 @@ updateYtButton();
 document.body.appendChild(document.querySelector('.bottom'));
 </script>
 <style>
-.bottom{position:fixed !important;bottom:0 !important;...}
-body{padding-bottom:90px !important;}
-.bottom .nav{...}
-.bottom .nav span{...}
+.bottom{position:fixed !important;bottom:0 !important;left:0 !important;right:0 !important;width:100% !important;margin:0 !important;height:88px !important;padding:8px 0 10px !important;z-index:9999 !important;background:#fff !important;display:flex !important;justify-content:space-around !important;align-items:center !important;box-sizing:border-box !important;}
+body{padding-bottom:95px !important;}
+.bottom .nav{flex:1 !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;font-size:16px !important;line-height:1.2 !important;color:#333 !important;text-align:center !important;min-width:0 !important;}
+.bottom .nav span{font-size:32px !important;line-height:1 !important;display:block !important;margin-bottom:3px !important;}
+.bottom .nav b,.bottom .nav strong{font-size:16px !important;}
 </style>
 </body>
   </html>
