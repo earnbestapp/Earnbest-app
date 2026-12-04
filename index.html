@@ -713,14 +713,6 @@ updateYtButton();
 alert('You got +15 🌺!');
 }
 updateYtButton();
-
-
-setTimeout(function(){
-var d=document.getElementById('debug');
-if(!d) return;
-var tg=window.Telegram?window.Telegram.WebApp:null;
-var u=tg?tg.initDataUnsafe.user:null;
-d.innerText='TG='+(!!tg)+' user='+JSON.stringify(u);
-},1000);</script>
+</script>
 </body>
   </html>
