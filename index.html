@@ -450,62 +450,6 @@ updateBonusAdTimer();setInterval(updateBonusAdTimer,1000);
 localStorage.setItem('joinedChannel','yes');
 checkLock();
 alert('Welcome! Mining Unlocked 🎉');}
-// --- SOCIAL + YOUTUBE BUTTON COLOR ---
-let ytVerifiedCode = null;
-const YOUTUBE_CODES = { EB2026: 15, EBNEW: 15, EB2027: 20 };
-
-function updateYtButton(){
-  const b = document.getElementById('ytClaimBtn');
-  if(!b) return;
-  if(ytVerifiedCode){
-    b.disabled = false;
-    b.style.background = '#00c853';
-    b.style.opacity = '1';
-    b.textContent = 'Claim 15 🌺';
-  } else {
-    b.disabled = true;
-    b.style.background = '#888';
-    b.style.opacity = '0.6';
-    b.textContent = 'Verify Code First';
-  }
-}
-
-function claimSocialRewards(){
-  let total = 0;
-  const tasks = ['follow_ig','follow_tiktok','follow_x','follow_fb'];
-  tasks.forEach(t => {
-    if(!window.socialDone) window.socialDone = {};
-    if(!window.socialDone[t]){ window.socialDone[t] = true; total += 5; }
-  });
-  if(total === 0){ alert('Already claimed!'); return; }
-  bal += total;
-localStorage.setItem('flowers',bal);
-show();
-  alert('+' + total + ' 🌸 Social claimed!');
-}
-
-function verifyYoutubeCode(){
-  const code = document.getElementById('ytCode').value.trim().toUpperCase();
-  if(YOUTUBE_CODES[code]){
-    ytVerifiedCode = code;
-    updateYtButton();
-    alert('Code OK! Now watch ad and claim.');
-  } else {
-    alert('Invalid code. Try EB2026');
-  }
-}
-
-function claimYoutubeReward(){
-  if(!ytVerifiedCode){ alert('Verify code first'); return; }
-  const amt = YOUTUBE_CODES[ytVerifiedCode];
-  if(window.lastClaimedCode === ytVerifiedCode){ alert('Already claimed this code'); return; }
-  window.lastClaimedCode = ytVerifiedCode;
-  bal += amt;
-localStorage.setItem('flowers',bal);
-show();
-  ytVerifiedCode = null; updateYtButton();
-  alert('+' + amt + ' 🌺 YouTube claimed!');
-  }
   function checkLock(){
 let j=localStorage.getItem('joinedChannel');
 if(j=='yes'){
