@@ -447,46 +447,64 @@ show();updateBonusAdTimer();
 alert('You got +2 🌸!');
 }
 updateBonusAdTimer();setInterval(updateBonusAdTimer,1000);
-// --- YOUTUBE WATCH: 15 FLOWERS WITH CODE ---
-let YOUTUBE_CODES = ["EB2026","FLOWER15","EARNBEST","BONUS15"];
-let ytVerifiedCode = "";
-async function verifyYoutubeCode(){
-let code=document.getElementById('ytCode').value.trim().toUpperCase();
-if(!code){alert('Enter code first!');return;}
-let used=JSON.parse(localStorage.getItem('yt_used_codes')||'[]');
-if(used.includes(code)){document.getElementById('ytStatus').innerText='❌ This code already used! Watch new video for new code.';return;}
-if(YOUTUBE_CODES.includes(code)){
-document.getElementById('ytStatus').innerText='⏳ Loading ad... please watch!';
-let ok=await showMonetag();
-if(!ok){alert('Please watch ad!');return;}
-ytVerifiedCode=code;
-document.getElementById('ytStatus').innerText='✅ Correct code! Claim button unlocked!';
-document.getElementById('ytClaimBtn').style.display='block';
-}else{
-document.getElementById('ytStatus').innerText='❌ Wrong code! Watch video fully.';
-document.getElementById('ytClaimBtn').style.display='none';
-}
-}
-function claimYoutubeReward(){
-if(!ytVerifiedCode){alert('Verify code first!');return;}
-let used=JSON.parse(localStorage.getItem('yt_used_codes')||'[]');
-if(used.includes(ytVerifiedCode)){alert('Already claimed!');return;}
-used.push(ytVerifiedCode);
-localStorage.setItem('yt_used_codes',JSON.stringify(used));
-bal+=15;
-localStorage.setItem('flowers',bal);
-show();
-document.getElementById('ytStatus').innerText='🎉 You got +15 🌺!';
-document.getElementById('ytClaimBtn').style.display='none';
-document.getElementById('ytCode').value='';
-ytVerifiedCode='';
-alert('You got +15 🌺!');
-}
-function unlockMining(){
 localStorage.setItem('joinedChannel','yes');
 checkLock();
 alert('Welcome! Mining Unlocked 🎉');}
-function checkLock(){
+// --- SOCIAL + YOUTUBE BUTTON COLOR ---
+let ytVerifiedCode = null;
+const YOUTUBE_CODES = { EB2026: 15, EBNEW: 15, EB2027: 20 };
+
+function updateYtButton(){
+  const b = document.getElementById('ytClaimBtn');
+  if(!b) return;
+  if(ytVerifiedCode){
+    b.disabled = false;
+    b.style.background = '#00c853';
+    b.style.opacity = '1';
+    b.textContent = 'Claim 15 🌺';
+  } else {
+    b.disabled = true;
+    b.style.background = '#888';
+    b.style.opacity = '0.6';
+    b.textContent = 'Verify Code First';
+  }
+}
+
+function claimSocialRewards(){
+  let total = 0;
+  const tasks = ['follow_ig','follow_tiktok','follow_x','follow_fb'];
+  tasks.forEach(t => {
+    if(!window.socialDone) window.socialDone = {};
+    if(!window.socialDone[t]){ window.socialDone[t] = true; total += 5; }
+  });
+  if(total === 0){ alert('Already claimed!'); return; }
+  flowers += total;
+  updateBalance(); saveData();
+  alert('+' + total + ' 🌸 Social claimed!');
+}
+
+function verifyYoutubeCode(){
+  const code = document.getElementById('ytCodeInput').value.trim().toUpperCase();
+  if(YOUTUBE_CODES[code]){
+    ytVerifiedCode = code;
+    updateYtButton();
+    alert('Code OK! Now watch ad and claim.');
+  } else {
+    alert('Invalid code. Try EB2026');
+  }
+}
+
+function claimYoutubeReward(){
+  if(!ytVerifiedCode){ alert('Verify code first'); return; }
+  const amt = YOUTUBE_CODES[ytVerifiedCode];
+  if(window.lastClaimedCode === ytVerifiedCode){ alert('Already claimed this code'); return; }
+  window.lastClaimedCode = ytVerifiedCode;
+  flowers += amt;
+  updateBalance(); saveData();
+  ytVerifiedCode = null; updateYtButton();
+  alert('+' + amt + ' 🌺 YouTube claimed!');
+  }
+  function checkLock(){
 let j=localStorage.getItem('joinedChannel');
 if(j=='yes'){
 document.getElementById('lockScreen').style.display='none';
