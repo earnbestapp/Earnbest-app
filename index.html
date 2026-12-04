@@ -342,6 +342,7 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 if(window.Telegram&&Telegram.WebApp){
 Telegram.WebApp.ready();
 Telegram.WebApp.expand();}
+let myId='-';try{let u=window.Telegram.WebApp.initDataUnsafe.user;if(u&&u.id)myId=u.id;}catch(e){}let e1=document.getElementById('userId');if(e1)e1.textContent='ID: '+myId;
 const Z="12404146";
 async function showMonetag(){
 try{
