@@ -483,9 +483,30 @@ alert('You got +2 🌸!');
 }
 updateBonusAdTimer();setInterval(updateBonusAdTimer,1000);
 function confirmJoined(){
-localStorage.setItem('joinedChannel','yes');
-checkLock();
-alert('Welcome! Mining Unlocked 🎉');}
+  // Prevent double-click while ad loads
+  var btn = event.target;
+  btn.disabled = true;
+  btn.innerText = 'Loading Ad...';
+
+  function unlockMining(){
+    localStorage.setItem('joinedChannel','yes');
+    checkLock();
+    alert('Mining Unlocked! You can now start mining.');
+  }
+
+  // If Monetag is loaded, show ad first, then unlock
+  if(typeof show_12404146 === 'function'){
+    show_12404146().then(function(){
+      unlockMining();
+    }).catch(function(){
+      // No ad / ad failed - still unlock so user is not stuck
+      unlockMining();
+    });
+  } else {
+    // Monetag script not loaded yet - unlock anyway
+    unlockMining();
+  }
+}
 function checkLock(){
 let j=localStorage.getItem('joinedChannel');
 let lock=document.getElementById('lockScreen');
