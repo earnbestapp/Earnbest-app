@@ -725,18 +725,16 @@ function buildWallet(){
   if(old) old.remove();
   let div = document.createElement('div');
   div.id = 'walletOverlay';
-  div.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:70px;background:#f4f6f8;z-index:9999;overflow-y:auto;display:none;padding:16px;box-sizing:border-box;';
+  div.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:70px;background:#0a5c3a;z-index:9999;overflow-y:auto;display:none;padding:16px;box-sizing:border-box;color:#fff;';
   div.innerHTML = `
-    <h2 style="text-align:center;">💰 Wallet</h2>
+    <h2 style="text-align:center;">Wallet</h2>
     <div style="background:linear-gradient(135deg,#0a5c3a,#0f8a54);color:#fff;padding:20px;border-radius:16px;text-align:center;">
       <div style="font-size:14px;opacity:.9;">Flower Balance</div>
       <div style="font-size:38px;font-weight:800;margin:6px 0;">🌸 ${flowers}</div>
-      <div style="font-size:13px;">≈ ₦${(parseInt(flowers||0)*1).toLocaleString()}</div>
     </div>
     <h3 style="margin:18px 0 8px;">Wallet Address</h3>
-    <input id="walletAddrInput" value="${addr}" placeholder="Insert your wallet address / account number" style="width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size:15px;box-sizing:border-box;">
+    <input id="walletAddrInput" value="${addr}" placeholder="Insert your Bep-20 wallet address" style="width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size:15px;box-sizing:border-box;">
     <button onclick="saveWalletAddr()" style="width:100%;padding:14px;margin-top:10px;border:none;border-radius:12px;background:#0f8a54;color:#fff;font-size:16px;font-weight:700;">Save Wallet Address</button>
-    <button onclick="doWithdraw()" style="width:100%;padding:14px;margin-top:10px;border:1px solid #0f8a54;border-radius:12px;background:#fff;color:#0f8a54;font-size:16px;font-weight:700;">Withdraw Flowers</button>
     <h3 style="margin:22px 0 10px;">Withdraw History</h3>
     <div>${histHtml}</div>`;
   document.body.appendChild(div);
