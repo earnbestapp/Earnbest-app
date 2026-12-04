@@ -721,8 +721,13 @@ function buildWallet(){
   let addr = localStorage.getItem('walletAddress') || '';
   let hist = JSON.parse(localStorage.getItem('withdrawHistory') || '[]');
   let histHtml = hist.length ? hist.map(h=>`<div style="background:#fff;padding:12px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;"><span>${h.amount} Flowers<br><small>${h.date}</small></span><b>${h.status||'Pending'}</b></div>`).join('') : '<p style="text-align:center;color:#888;">No withdrawals yet</p>';
-  let html = `
-  <div id="myWalletBox" style="padding:16px;padding-bottom:110px;">
+  let old = document.getElementById('walletOverlay');
+  if(old) old.remove();
+  let div = document.createElement('div');
+  div.id = 'walletOverlay';
+  div.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:70px;background:#f4f6f8;z-index:9999;overflow-y:auto;display:none;padding:16px;box-sizing:border-box;';
+  div.innerHTML = `
+    <h2 style="text-align:center;">💰 Wallet</h2>
     <div style="background:linear-gradient(135deg,#0a5c3a,#0f8a54);color:#fff;padding:20px;border-radius:16px;text-align:center;">
       <div style="font-size:14px;opacity:.9;">Flower Balance</div>
       <div style="font-size:38px;font-weight:800;margin:6px 0;">🌸 ${flowers}</div>
@@ -733,15 +738,8 @@ function buildWallet(){
     <button onclick="saveWalletAddr()" style="width:100%;padding:14px;margin-top:10px;border:none;border-radius:12px;background:#0f8a54;color:#fff;font-size:16px;font-weight:700;">Save Wallet Address</button>
     <button onclick="doWithdraw()" style="width:100%;padding:14px;margin-top:10px;border:1px solid #0f8a54;border-radius:12px;background:#fff;color:#0f8a54;font-size:16px;font-weight:700;">Withdraw Flowers</button>
     <h3 style="margin:22px 0 10px;">Withdraw History</h3>
-    <div>${histHtml}</div>
-  </div>`;
-  // Try to find wallet page, if not found, just show it in main area
-  let w = document.querySelector('#walletPage, #page-wallet, .wallet-page, [data-page="wallet"]');
-  if(w){ w.innerHTML = html; w.style.display='block'; }
-  else {
-    // No wallet page found - create one and show it when Wallet is tapped
-    if(!document.getElementById('myWalletBox')) document.body.insertAdjacentHTML('afterbegin', html);
-  }
+    <div>${histHtml}</div>`;
+  document.body.appendChild(div);
 }
 function saveWalletAddr(){
   let v=document.getElementById('walletAddrInput').value.trim();
@@ -761,19 +759,16 @@ function doWithdraw(){
   alert('Withdraw request sent!');
   location.reload();
 }
-// Show wallet when Wallet nav is tapped
+// Show / hide wallet overlay
 document.querySelectorAll('.bottom .nav').forEach(n=>{
   n.addEventListener('click',()=>{
+    let ov=document.getElementById('walletOverlay');
     if(n.textContent.toLowerCase().includes('wallet')){
-      setTimeout(()=>{
-        buildWallet();
-        let box=document.getElementById('myWalletBox');
-        if(box) box.scrollIntoView({behavior:'smooth'});
-      },300);
-    }
+      buildWallet();
+      document.getElementById('walletOverlay').style.display='block';
+    } else if(ov){ ov.style.display='none'; }
   });
 });
-alert('WALLET SCRIPT LOADED');
 buildWallet();
 </script>
 <style>
