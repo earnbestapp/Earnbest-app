@@ -175,6 +175,12 @@ border-top:22px solid #dc2626;
 z-index:10;
 filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));
 }
+.task-row{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:10px 12px;border-radius:12px;margin:7px 0}
+.task-row span{font-size:14px}
+.small-btn{width:auto!important;padding:8px 14px!important;font-size:13px!important;margin-top:0!important;white-space:nowrap}
+.btn-red{background:#dc2626!important;color:#fff}
+.btn-grey{background:#cbd5e1!important;color:#64748b}
+.btn-green{background:#059669!important;color:#fff}
 </style>
 </head>
 <body>
@@ -277,35 +283,26 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 </div>
 <div id="page-tasks" class="page">
 <div class="card">
+<h2>👥 Social Tasks</h2>
+<div class="task-row"><span>📢 Join Telegram Channel</span><a href="https://t.me/EarnBestMiningApp" target="_blank"><button class="green small-btn">Join →</button></a></div>
+<div class="task-row"><span>▶️ Subscribe on YouTube</span><a href="https://youtube.com/@EarnBestMiningApp" target="_blank"><button class="green small-btn">Subscribe →</button></a></div>
+<div class="task-row"><span>⭐ Follow on X</span><button class="green small-btn" onclick="window.open('https://x.com/EarnBestMiningApp','_blank')">Follow →</button></div>
+<button class="green" onclick="claimSocialRewards()">🎁 Claim Social Rewards</button>
+<p id="socialStatus" style="color:#059669;font-weight:bold;text-align:center"></p>
+</div>
+
+<div class="card">
 <h2>🎯 Tasks</h2>
-<div class="card">
-<h2></h2>
-<a href="https://t.me/EarnBestMiningApp" target="_blank" style="text-decoration:none;color:inherit">
-<div class="task"><span>📢 Join Telegram Channel</span><b>+10 🌸 →</b></div>
-</a>
-<div class="task"><span>⭐ Follow on X</span><b>+5 🌸</b></div>
-<a href="https://youtube.com/@EarnBestMiningApp" target="_blank" style="text-decoration:none;color:inherit">
-<div class="task"><span>▶️ Subscribe on YouTube</span><b>+5 🌸 →</b></div>
-</a>
-</div>
-<div class="card">
-<h2>📺 Watch Bonus Ad</h2>
-<p>Watch ad, get <b>+2 🌸</b>. Wait <b>10 mins</b> before next ad.</p>
+<div class="task-row"><span>📺 Watch Bonus Ad<br><small>+2 🌸 • 10 mins wait</small></span><button class="green small-btn" id="bonusAdBtn" onclick="watchBonusAd()">Watch</button></div>
 <div class="timer" id="bonusAdTimer">Ready!</div>
-<button class="green" id="bonusAdBtn" onclick="watchBonusAd()">📺 Watch Bonus Ad +2 🌸</button>
-</div>
-<div class="card">
-<h2>▶️ YouTube Watch - 15 🌺</h2>
-<p>1. Watch our latest video on YouTube<br>2. Find the secret code in the video<br>3. Enter code below to unlock claim</p>
-<a href="https://youtube.com/@EarnBestMiningApp" target="_blank" style="text-decoration:none">
-<button class="green" style="background:linear-gradient(90deg,#dc2626,#ef4444)">▶️ Watch on YouTube</button>
-</a>
-<input id="ytCode" placeholder="Enter code from video e.g. EB2026">
+
+<div class="task-row" style="margin-top:10px"><span>▶️ YouTube Watch<br><small>+15 🌺 • Enter code</small></span><button class="small-btn btn-red" id="ytWatchBtn" onclick="openYoutube()">Watch</button></div>
+<input id="ytCode" placeholder="Enter code e.g. EB2026">
 <button class="green" onclick="verifyYoutubeCode()" style="background:linear-gradient(90deg,#0ea5e9,#22d3ee)">🔑 Verify Code</button>
 <p id="ytStatus" style="color:#059669;font-weight:bold"></p>
 <button class="green" id="ytClaimBtn" onclick="claimYoutubeReward()" style="display:none">🎁 Claim 15 🌺</button>
 </div>
-</div>
+
 <div class="card">
 <h2>👥 Your Referral Link</h2>
 <p>Share this link, earn 50 🌸 per friend!</p>
@@ -320,7 +317,7 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <button class="green" onclick="claimReferralBonus()">🎁 Claim Referral Bonus</button>
 <button class="green" onclick="refreshReferrals()" style="background:linear-gradient(90deg,#0ea5e9,#22d3ee)">🔄 Refresh Referrals</button>
 </div>
-</div>
+</div>  <!-- end of new Tasks -->
 <div id="page-wallet" class="page">
 <div class="bal-card">
 <div>YOUR BALANCE</div>
@@ -621,6 +618,63 @@ let left=10-count;
 document.getElementById('spinTimer').innerText=left>0?'Spins left: '+left+' / 10':'No spins left today - come back tomorrow!';
 document.getElementById('spinBtn').className=left>0?'green':'grey';}
 updateSpinTimer();
+// --- SOCIAL + YOUTUBE BUTTON COLOR ---
+let ytHasNewVideo = true;
+let ytVerifiedCode = "";
+let YOUTUBE_CODES = ["EB2026","FLOWER15","EARNBEST","BONUS15"];
+function updateYtButton(){
+let btn=document.getElementById('ytWatchBtn');
+if(!btn) return;
+if(ytVerifiedCode){btn.className='small-btn btn-green';btn.innerText='Verified ✅';}
+else if(ytHasNewVideo){btn.className='small-btn btn-red';btn.innerText='Watch';}
+else{btn.className='small-btn btn-grey';btn.innerText='No Video';}
+}
+function openYoutube(){
+if(!ytHasNewVideo){alert('No new video yet. Check back soon!');return;}
+window.open('https://youtube.com/@EarnBestMiningApp','_blank');
+}
+function claimSocialRewards(){
+if(localStorage.getItem('social_claimed')==='yes'){document.getElementById('socialStatus').innerText='Already claimed ✅';return;}
+localStorage.setItem('social_claimed','yes');
+bal+=20;localStorage.setItem('flowers',bal);show();
+document.getElementById('socialStatus').innerText='🎉 You got +20 🌸 for Social Tasks!';
+alert('You got +20 🌸!');
+}
+async function verifyYoutubeCode(){
+let code=document.getElementById('ytCode').value.trim().toUpperCase();
+if(!code){alert('Enter code first!');return;}
+let used=JSON.parse(localStorage.getItem('yt_used_codes')||'[]');
+if(used.includes(code)){document.getElementById('ytStatus').innerText='❌ This code already used! Watch new video for new code.';return;}
+if(YOUTUBE_CODES.includes(code)){
+document.getElementById('ytStatus').innerText='⏳ Loading ad... please watch!';
+let ok=await showMonetag();
+if(!ok){alert('Please watch ad!');return;}
+ytVerifiedCode=code;
+document.getElementById('ytStatus').innerText='✅ Correct code! Claim button unlocked!';
+document.getElementById('ytClaimBtn').style.display='block';
+updateYtButton();
+}else{
+document.getElementById('ytStatus').innerText='❌ Wrong code! Watch video fully.';
+document.getElementById('ytClaimBtn').style.display='none';
+}
+}
+function claimYoutubeReward(){
+if(!ytVerifiedCode){alert('Verify code first!');return;}
+let used=JSON.parse(localStorage.getItem('yt_used_codes')||'[]');
+if(used.includes(ytVerifiedCode)){alert('Already claimed!');return;}
+used.push(ytVerifiedCode);
+localStorage.setItem('yt_used_codes',JSON.stringify(used));
+bal+=15;
+localStorage.setItem('flowers',bal);
+show();
+document.getElementById('ytStatus').innerText='🎉 You got +15 🌺!';
+document.getElementById('ytClaimBtn').style.display='none';
+document.getElementById('ytCode').value='';
+ytVerifiedCode='';
+updateYtButton();
+alert('You got +15 🌺!');
+}
+updateYtButton();
 checkLock();
 </script>
 </body>
