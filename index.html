@@ -464,23 +464,59 @@ const SUPABASE_URL = "https://kyqjspkuxdmwjikzezno.supabase.co";
 const SUPABASE_KEY = "sb_publishable_hUeNDlsuF_4Wpc0oUI5nyw_zymWuWpZ";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let myUserId = localStorage.getItem('my_user_id') || '';
+// 1. Old guest IDs must NOT block the real ID
+if(myUserId.startsWith('guest_')) myUserId = '';
 let inviterIdFromLink = '';
-try{
-let tgUser = window.Telegram.WebApp.initDataUnsafe?.user;
-if(tgUser){
-myUserId = String(tgUser.id);
-localStorage.setItem('my_user_id', myUserId);
-document.getElementById('userName').innerText=(tgUser.first_name||'')+' '+(tgUser.last_name||'');
-document.getElementById('userHandle').innerText='@'+(tgUser.username||'guest');
-document.getElementById('userIdBadge').innerText='ID: '+tgUser.id;
-if(tgUser.photo_url)document.getElementById('userPhoto').src=tgUser.photo_url;
-document.getElementById('refLink').innerText='https://t.me/EarnBestAppBot?start='+tgUser.id;
+
+function getTgUser(){
+  // Try 1: normal Telegram object
+  try{
+    let u = window.Telegram?.WebApp?.initDataUnsafe?.user;
+    if(u && u.id) return u;
+  }catch(e){}
+  // Try 2: Telegram also puts the user in the URL hash #tgWebAppData=
+  try{
+    let h = window.location.hash || '';
+    let m = h.match(/tgWebAppData=([^&]+)/);
+    if(m){
+      let p = new URLSearchParams(decodeURIComponent(m[1]));
+      let u = JSON.parse(p.get('user') || 'null');
+      if(u && u.id) return u;
+      let sp = p.get('start_param');
+      if(sp) inviterIdFromLink = String(sp).replace('ref_','').replace('start_','');
+    }
+  }catch(e){}
+  return null;
 }
-// Telegram start param = inviter id when friend opens your link
-let startParam = window.Telegram.WebApp.initDataUnsafe?.start_param;
-if(startParam) inviterIdFromLink = String(startParam).replace('ref_','').replace('start_','');
-let urlRef = new URLSearchParams(window.location.search).get('ref') || new URLSearchParams(window.location.search).get('start');
-if(urlRef) inviterIdFromLink = String(urlRef);
+
+function applyTgUser(tgUser){
+  if(!tgUser) return false;
+  myUserId = String(tgUser.id);
+  localStorage.setItem('my_user_id', myUserId);
+  document.getElementById('userName').innerText = (tgUser.first_name||'')+' '+(tgUser.last_name||'');
+  document.getElementById('userHandle').innerText = '@'+(tgUser.username||'guest');
+  document.getElementById('userIdBadge').innerText = 'ID: '+tgUser.id;
+  if(tgUser.photo_url) document.getElementById('userPhoto').src = tgUser.photo_url;
+  document.getElementById('refLink').innerText = 'https://t.me/EarnBestAppBot?start='+tgUser.id;
+  return true;
+}
+
+// Try now, and retry — Telegram is sometimes 500ms late
+try{
+  let tgUser = getTgUser();
+  if(tgUser) applyTgUser(tgUser);
+  let startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param;
+  if(startParam) inviterIdFromLink = String(startParam).replace('ref_','').replace('start_','');
+  let urlRef = new URLSearchParams(window.location.search).get('ref') || new URLSearchParams(window.location.search).get('start');
+  if(urlRef) inviterIdFromLink = String(urlRef);
+  // Retry 3 times in case Telegram was slow
+  let tries = 0;
+  let retry = setInterval(()=>{
+    tries++;
+    let u2 = getTgUser();
+    if(u2 && applyTgUser(u2)) clearInterval(retry);
+    if(tries >= 6) clearInterval(retry);
+  }, 500);
 }catch(e){}
 if(!myUserId){
 myUserId = "guest_" + Math.random().toString(36).slice(2,10);
