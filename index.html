@@ -183,7 +183,8 @@ filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));
 .btn-green{background:#059669!important;color:#fff}
 </style>
 </head>
-<body>
+<body><p id="debug" style="background:#000;color:#fff;font-size:11px;padding:8px;word-break:break-all">DEBUG: loading...</p>
+<h1>EarnBestApp</h1>
 <h1>EarnBestApp</h1>
 <div class="sub">
 Earn Flowers • Watch Ads • Grow Daily
@@ -677,6 +678,10 @@ alert('You got +15 🌺!');
 }
 updateYtButton();
 
-</script>
+
+setTimeout(()=>{
+  let d = document.getElementById('debug');
+  if(d) d.innerText = 'TG=' + (!!window.Telegram) + ' | initData len=' + ((window.Telegram?.WebApp?.initData||'').length) + ' | user=' + JSON.stringify(window.Telegram?.WebApp?.initDataUnsafe?.user||null) + ' | hash len=' + (window.location.hash||'').length;
+}, 1000);</script>
 </body>
   </html>
