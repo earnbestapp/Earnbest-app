@@ -148,6 +148,7 @@ color:#065f46}
 display:inline-block;
 background:#d1fae5;
 color:#065f46;
+.badge{
 padding:6px 12px;
 border-radius:20px;
 font-weight:bold;
@@ -160,7 +161,7 @@ font-weight:900;
 color:#fff;
 font-size:18px;
 text-shadow:0 1px 3px rgba(0,0,0,.4);
-transition:transform 2.5s;
+transition:none;
 }
 .wheel-pointer{
 position:absolute;
@@ -184,7 +185,6 @@ filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));
 </style>
 </head>
 <body><p id="debug" style="background:#000;color:#fff;font-size:11px;padding:8px;word-break:break-all">DEBUG: loading...</p>
-<h1>EarnBestApp</h1>
 <h1>EarnBestApp</h1>
 <div class="sub">
 Earn Flowers • Watch Ads • Grow Daily
@@ -297,14 +297,14 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <div class="task-row"><span>📺 Watch Bonus Ad<br><small>+2 🌸 • 10 mins wait</small></span><button class="green small-btn" id="bonusAdBtn" onclick="watchBonusAd()">Watch</button></div>
 <div class="timer" id="bonusAdTimer">Ready!</div>
 
-<div class="task-row" style="margin-top:10px"><span>▶️ YouTube Watch<br><small>+15 🌺 • Enter code</small></span><button class="small-btn btn-red" id="ytWatchBtn" onclick="openYoutube()">Watch</button></div>
+  <div class="task-row" style="margin-top:10px"><span>▶️ YouTube Watch<br><small>+15 🌺 • Enter code</small></span><button class="small-btn btn-red" id="ytWatchBtn" onclick="openYoutube()">Watch</button></div>
 <input id="ytCode" placeholder="Enter code e.g. EB2026">
 <button class="green" onclick="verifyYoutubeCode()" style="background:linear-gradient(90deg,#0ea5e9,#22d3ee)">🔑 Verify Code</button>
 <p id="ytStatus" style="color:#059669;font-weight:bold"></p>
 <button class="green" id="ytClaimBtn" onclick="claimYoutubeReward()" style="display:none">🎁 Claim 15 🌺</button>
 </div>
 
-<div class="card">
+  <div class="card">
 <h2>👥 Your Referral Link</h2>
 <p>Share this link, earn 50 🌸 per friend!</p>
 <div class="refbox" id="refLink">https://t.me/EarnBestAppBot?start=YOUR_ID</div>
@@ -318,7 +318,6 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <button class="green" onclick="claimReferralBonus()">🎁 Claim Referral Bonus</button>
 <button class="green" onclick="refreshReferrals()" style="background:linear-gradient(90deg,#0ea5e9,#22d3ee)">🔄 Refresh Referrals</button>
 </div>
-</div>  <!-- end of new Tasks -->
 <div id="page-wallet" class="page">
 <div class="bal-card">
 <div>YOUR BALANCE</div>
@@ -340,20 +339,26 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <div class="nav" id="nav-wallet" onclick="go('wallet',this)"><b>👛</b>Wallet</div>
 </div>
 <script>
-if(window.Telegram&&Telegram.WebApp){
+if(window.Telegram && window.Telegram.WebApp){
 Telegram.WebApp.ready();
 Telegram.WebApp.expand();}
-let myId='-';try{let u=window.Telegram.WebApp.initDataUnsafe.user;if(u&&u.id)myId=u.id;}catch(e){}let e1=document.getElementById('userId');if(e1)e1.textContent='ID: '+myId;
+let myId='-';
+try{
+let u=window.Telegram.WebApp.initDataUnsafe.user;
+if(u && u.id) myId=u.id;
+}catch(e){}
+let e1=document.getElementById('userIdBadge');
+if(e1) e1.textContent='ID: '+myId;
 const Z="12404146";
 async function showMonetag(){
 try{
-if(typeof show_12404146==='function'){
-await show_12404146();
+if(typeof window['show_'+Z]==='function'){
+await window['show_'+Z]();
 return true;
 }
 await new Promise(r=>setTimeout(r,1500));
-if(typeof show_12404146==='function'){
-await show_12404146();
+if(typeof window['show_'+Z]==='function'){
+await window['show_'+Z]();
 return true;
 }
 return true;
@@ -362,18 +367,43 @@ let bal=parseInt(localStorage.getItem('flowers')||'0');
 let streak=parseInt(localStorage.getItem('streak')||'1');
 let bep=localStorage.getItem('bep20')||'';
 if(bep){
-document.getElementById('bep20').value=bep;
-document.getElementById('savedWallet').innerText='✅ Saved: '+bep;}
+let bepInput=document.getElementById('bep20');
+if(bepInput) bepInput.value=bep;
+let saved=document.getElementById('savedWallet');
+if(saved) saved.innerText='✅ Saved: '+bep;}
 function go(p,el){
 document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
-document.getElementById('page-'+p).classList.add('active');
+let pg=document.getElementById('page-'+p);
+if(pg) pg.classList.add('active');
 document.querySelectorAll('.nav').forEach(e=>e.classList.remove('active'));
-if(el)el.classList.add('active');
-else document.getElementById('nav-'+p).classList.add('active');
+if(el) el.classList.add('active');
+else{
+let nv=document.getElementById('nav-'+p);
+if(nv) nv.classList.add('active');
+}
 window.scrollTo(0,0);}
 function show(){
-document.getElementById('balWallet').innerText=bal+' 🌸';
-document.getElementById('streakTxt').innerText='Day '+streak;}
+let bw=document.getElementById('balWallet');
+if(bw) bw.innerText=bal+' 🌸';
+let st=document.getElementById('streakTxt');
+if(st) st.innerText='Day '+streak;
+let b=document.getElementById('balance');
+if(b) b.innerText=bal;}
+function copyRef(){
+let t=document.getElementById('refLink').innerText;
+if(navigator.clipboard) navigator.clipboard.writeText(t);
+else{
+let ta=document.createElement('textarea');
+ta.value=t; document.body.appendChild(ta); ta.select();
+document.execCommand('copy'); ta.remove();
+}
+alert('Referral link copied!');}
+function saveWallet(){
+let v=document.getElementById('bep20').value.trim();
+if(!v.startsWith('0x') || v.length < 20){alert('Enter valid BEP20 address starting with 0x');return;}
+localStorage.setItem('bep20',v);
+document.getElementById('savedWallet').innerText='✅ Saved: '+v;
+alert('Wallet saved!');}
 async function claim(k,a,c){
 let l=parseInt(localStorage.getItem(k)||'0');
 if(Date.now()-l<c){alert('Wait for timer!');return;}
@@ -429,6 +459,7 @@ let last=parseInt(localStorage.getItem('bonusAd')||'0');
 let left=600000-(Date.now()-last);
 let el=document.getElementById('bonusAdTimer');
 let btn=document.getElementById('bonusAdBtn');
+if(!el || !btn) return;
 if(left>0){
 let s=Math.floor(left/1000);
 el.innerText='Next ad in '+Math.floor(s/60)+'m '+(s%60)+'s';
@@ -449,25 +480,30 @@ show();updateBonusAdTimer();
 alert('You got +2 🌸!');
 }
 updateBonusAdTimer();setInterval(updateBonusAdTimer,1000);
+function confirmJoined(){
 localStorage.setItem('joinedChannel','yes');
 checkLock();
 alert('Welcome! Mining Unlocked 🎉');}
-  function checkLock(){
+function checkLock(){
 let j=localStorage.getItem('joinedChannel');
+let lock=document.getElementById('lockScreen');
+let mine=document.getElementById('miningContent');
+if(!lock || !mine) return;
 if(j=='yes'){
-document.getElementById('lockScreen').style.display='none';
-document.getElementById('miningContent').style.display='block';
+lock.style.display='none';
+mine.style.display='block';
 }else{
-document.getElementById('lockScreen').style.display='block';
-document.getElementById('miningContent').style.display='none';}}
+lock.style.display='block';
+mine.style.display='none';}}
 // --- REAL REFERRALS WITH SUPABASE - 50 PER REFERRAL, NO BONUS ---
 const SUPABASE_URL = "https://kyqjspkuxdmwjikzezno.supabase.co";
 const SUPABASE_KEY = "sb_publishable_hUeNDlsuF_4Wpc0oUI5nyw_zymWuWpZ";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let myUserId = localStorage.getItem('my_user_id') || '';
+// FIX: Do NOT use "let" again - already declared at top of file
+myUserId = localStorage.getItem('my_user_id') || '';
 // 1. Old guest IDs must NOT block the real ID
 if(myUserId.startsWith('guest_')) myUserId = '';
-let inviterIdFromLink = '';
+inviterIdFromLink = '';
 
 function getTgUser(){
   // Try 1: normal Telegram object
