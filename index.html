@@ -453,19 +453,22 @@ updateBonusAdTimer();setInterval(updateBonusAdTimer,1000);
 // --- YOUTUBE WATCH: 15 FLOWERS WITH CODE ---
 let YOUTUBE_CODES = ["EB2026","FLOWER15","EARNBEST","BONUS15"];
 let ytVerifiedCode = "";
-function verifyYoutubeCode(){
+async function verifyYoutubeCode(){
 let code=document.getElementById('ytCode').value.trim().toUpperCase();
 if(!code){alert('Enter code first!');return;}
 let used=JSON.parse(localStorage.getItem('yt_used_codes')||'[]');
 if(used.includes(code)){document.getElementById('ytStatus').innerText='❌ This code already used! Watch new video for new code.';return;}
 if(YOUTUBE_CODES.includes(code)){
+document.getElementById('ytStatus').innerText='⏳ Loading ad... please watch!';
+let ok=await showMonetag();
+if(!ok){alert('Please watch ad!');return;}
 ytVerifiedCode=code;
 document.getElementById('ytStatus').innerText='✅ Correct code! Claim button unlocked!';
 document.getElementById('ytClaimBtn').style.display='block';
 }else{
 document.getElementById('ytStatus').innerText='❌ Wrong code! Watch video fully.';
 document.getElementById('ytClaimBtn').style.display='none';
-}}
+}
 function claimYoutubeReward(){
 if(!ytVerifiedCode){alert('Verify code first!');return;}
 let used=JSON.parse(localStorage.getItem('yt_used_codes')||'[]');
