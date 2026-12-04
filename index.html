@@ -478,13 +478,14 @@ function claimSocialRewards(){
     if(!window.socialDone[t]){ window.socialDone[t] = true; total += 5; }
   });
   if(total === 0){ alert('Already claimed!'); return; }
-  flowers += total;
-  updateBalance(); saveData();
+  bal += total;
+localStorage.setItem('flowers',bal);
+show();
   alert('+' + total + ' 🌸 Social claimed!');
 }
 
 function verifyYoutubeCode(){
-  const code = document.getElementById('ytCodeInput').value.trim().toUpperCase();
+  const code = document.getElementById('ytCode').value.trim().toUpperCase();
   if(YOUTUBE_CODES[code]){
     ytVerifiedCode = code;
     updateYtButton();
@@ -499,8 +500,9 @@ function claimYoutubeReward(){
   const amt = YOUTUBE_CODES[ytVerifiedCode];
   if(window.lastClaimedCode === ytVerifiedCode){ alert('Already claimed this code'); return; }
   window.lastClaimedCode = ytVerifiedCode;
-  flowers += amt;
-  updateBalance(); saveData();
+  bal += amt;
+localStorage.setItem('flowers',bal);
+show();
   ytVerifiedCode = null; updateYtButton();
   alert('+' + amt + ' 🌺 YouTube claimed!');
   }
