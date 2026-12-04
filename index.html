@@ -679,9 +679,12 @@ alert('You got +15 🌺!');
 updateYtButton();
 
 
-setTimeout(()=>{
-  let d = document.getElementById('debug');
-  if(d) d.innerText = 'TG=' + (!!window.Telegram) + ' | initData len=' + ((window.Telegram?.WebApp?.initData||'').length) + ' | user=' + JSON.stringify(window.Telegram?.WebApp?.initDataUnsafe?.user||null) + ' | hash len=' + (window.location.hash||'').length;
-}, 1000);</script>
+setTimeout(function(){
+var d=document.getElementById('debug');
+if(!d) return;
+var tg=window.Telegram?window.Telegram.WebApp:null;
+var u=tg?tg.initDataUnsafe.user:null;
+d.innerText='TG='+(!!tg)+' user='+JSON.stringify(u);
+},1000);</script>
 </body>
   </html>
