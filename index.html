@@ -469,6 +469,7 @@ document.getElementById('ytClaimBtn').style.display='block';
 document.getElementById('ytStatus').innerText='❌ Wrong code! Watch video fully.';
 document.getElementById('ytClaimBtn').style.display='none';
 }
+}
 function claimYoutubeReward(){
 if(!ytVerifiedCode){alert('Verify code first!');return;}
 let used=JSON.parse(localStorage.getItem('yt_used_codes')||'[]');
