@@ -783,6 +783,12 @@ document.querySelectorAll('.bottom .nav').forEach(n=>{
   });
 });
 buildWallet();
+function showPage(page){
+  document.querySelectorAll('.page').forEach(function(p){ p.style.display='none'; });
+  var el = document.getElementById('page-'+page);
+  if(el){ el.style.display='block'; }
+  window.scrollTo(0,0);
+}
 </script>
 <style>
 .bottom{position:fixed !important;bottom:0 !important;left:0 !important;right:0 !important;width:100% !important;margin:0 !important;height:88px !important;padding:8px 0 10px !important;z-index:9999 !important;background:#fff !important;display:flex !important;justify-content:space-around !important;align-items:center !important;box-sizing:border-box !important;}
