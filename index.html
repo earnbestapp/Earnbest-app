@@ -284,6 +284,13 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 </div>
 </div>
 <div id="page-tasks" class="page">
+<div class="card" style="text-align:center">
+<h2>📅 Daily Check-in</h2>
+<p id="checkinText">Loading...</p>
+<div id="checkinDays"></div>
+<button class="green" id="checkinBtn" onclick="doCheckin()">CHECK IN</button>
+<p id="checkinMsg"></p>
+</div>
 <div class="card">
 <h2>👥 Social Tasks</h2>
 <div class="task-row"><span>📢 Join Telegram Channel</span><a href="https://t.me/EarnBestMiningApp" target="_blank"><button class="green small-btn">Join →</button></a></div>
@@ -856,6 +863,75 @@ function closeReward(){
 function renderWalletHistory(){ try{ var hist=JSON.parse(localStorage.getItem('withdrawHistory')||'[]'); var el=document.getElementById('walletHistoryList'); if(!el) return; if(!hist.length){ el.innerHTML='No withdrawals yet'; return; } el.innerHTML=hist.map(function(h){ return '<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee"><b>'+h.amount+' Flowers</b><span style="opacity:.6;font-size:12px">'+(h.date||'')+' • '+(h.status||'Pending')+'</span></div>'; }).join(''); }catch(e){} }
 function syncWalletUid(){ renderWalletHistory();try{ var u=null; try{ if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user) u=Telegram.WebApp.initDataUnsafe.user; }catch(e){} var id=(u&&u.id)||(typeof myUserId!=='undefined'&&myUserId)||localStorage.getItem('my_user_id')||''; var nm=(u&&((u.first_name||'')+((u.last_name)?' '+u.last_name:'')))||localStorage.getItem('my_name')||'User'; var un=(u&&u.username)?'@'+u.username:''; var ph=(u&&u.photo_url)?u.photo_url:''; var el=document.getElementById('walletUserId'); if(el&&id) el.textContent=id; var nEl=document.getElementById('walletName'); if(nEl&&nm) nEl.textContent=nm.trim()||'User'; var uEl=document.getElementById('walletUsername'); if(uEl) uEl.textContent=un; var aEl=document.getElementById('walletAvatar'); if(aEl&&ph){ aEl.src=ph; aEl.style.display='block'; } }catch(e){} }
 syncWalletUid(); setInterval(syncWalletUid,1000);
+function todayStr(){
+let d=new Date();
+return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();
+}
+function yestStr(){
+let d=new Date();
+d.setDate(d.getDate()-1);
+return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();
+}
+function loadCheckin(){
+let last=localStorage.getItem('ck_last');
+let day=parseInt(localStorage.getItem('ck_day')||'0');
+let t=todayStr();
+let y=yestStr();
+if(last&&last!==t&&last!==y){
+day=0;
+localStorage.setItem('ck_day','0');
+}
+let h='';
+for(let i=1;i<=7;i++){
+let lab=i==7?'REWARD':'DAY '+i;
+let rw=i==7?'50 🌺':'✓';
+let bg='#eee';
+if(i<=day&&last==t)bg='#22c55e';
+if(i==day+1&&last!==t)bg='#fde68a';
+h+='<div style="display:inline-block;background:'+bg+';border-radius:10px;padding:8px 4px;margin:2px;width:13%;font-size:11px;font-weight:bold">'+lab+'<br>'+rw+'</div>';
+}
+document.getElementById('checkinDays').innerHTML=h;
+if(last==t){
+document.getElementById('checkinText').textContent='Day '+day+' done! Come back tomorrow!';
+let b=document.getElementById('checkinBtn');
+b.textContent='CHECKED IN ✅';
+b.disabled=true;
+}else{
+let n=day+1;
+if(last&&last!==y)n=1;
+document.getElementById('checkinText').textContent='Today is Day '+n+' of 7';
+let b=document.getElementById('checkinBtn');
+b.textContent='CHECK IN DAY '+n;
+b.disabled=false;
+}
+}
+async function doCheckin(){
+let day=parseInt(localStorage.getItem('ck_day')||'0');
+let last=localStorage.getItem('ck_last');
+let t=todayStr();
+let y=yestStr();
+if(last==t){alert('Already checked in!');return;}
+if(last&&last!==y)day=0;
+let n=day+1;
+if(n==7){
+for(let i=0;i<3;i++){
+let ok=await showMonetag();
+if(!ok){alert('Please watch ad!');return;}
+await new Promise(r=>setTimeout(r,500));
+}
+bal+=50;
+alert('🎉 7-Day Streak! You got 50 🌺');
+localStorage.setItem('ck_day','0');
+localStorage.setItem('ck_last',t);
+}else{
+localStorage.setItem('ck_day',String(n));
+localStorage.setItem('ck_last',t);
+alert('Day '+n+' checked in ✅ Come back tomorrow!');
+}
+localStorage.setItem('flowers',bal);
+show();loadCheckin();
+}
+loadCheckin();
 </script>
 </div>
 <div class="bottom" style="display:flex !important; position:fixed !important; bottom:0 !important; left:0 !important; right:0 !important; height:70px !important; background:#ffffff !important; z-index:99999 !important; border-top:2px solid #000 !important;">
