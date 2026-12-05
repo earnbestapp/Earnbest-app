@@ -648,7 +648,7 @@ el.style.transform='translate(-50%,-50%) rotate('+c+'deg) translateY(-72px) rota
 async function spinWheel(){
 if(spinning)return;
 let count = getSpinCount();
-if(count>=10){alert('You have used all 10 spins today! Come back tomorrow.');return;}
+if(count>=20){alert('You have used all 20 spins today! Come back tomorrow.');return;}
 spinning=true;
 let sr = document.getElementById('spinResult'); if(sr) sr.innerText = 'Good luck...';
 let w=await showMonetag();
@@ -683,8 +683,8 @@ showReward(win);
 },2600);}
 function updateSpinTimer(){
 let count=getSpinCount();
-let left=10-count;
-document.getElementById('spinsLeft').innerText='Spins left: '+left;
+let left=20-count;
+document.getElementById('spinsLeft').innerText='Spins left: '+left+'/20';
 document.getElementById('spinBtn').className=left>0?'green':'grey';}
 updateSpinTimer();
 // --- SOCIAL + YOUTUBE BUTTON COLOR ---
