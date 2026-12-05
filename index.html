@@ -311,8 +311,9 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <p id="ytStatus" style="color:#059669;font-weight:bold"></p>
 <button class="green" id="ytClaimBtn" onclick="claimYoutubeReward()" style="display:none">🎁 Claim 15 🌺</button>
 </div>
-
-  <div class="card">
+</div>
+<div id="page-friends" class="page">
+<div class="card">
 <h2>👥 Your Referral Link</h2>
 <p>Share this link, earn 50 🌸 per friend!</p>
 <div class="refbox" id="refLink">https://t.me/EarnBestAppBot?start=YOUR_ID</div>
@@ -325,7 +326,6 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <p id="refStatus" style="color:#059669;font-weight:bold"></p>
 <button class="green" onclick="claimReferralBonus()">🎁 Claim Referral Bonus</button>
 <button class="green" onclick="refreshReferrals()" style="background:linear-gradient(90deg,#0ea5e9,#22d3ee)">🔄 Refresh Referrals</button>
-</div>
 </div>
 <div id="page-wallet" class="page">
 <div class="card" style="display:flex;gap:12px;align-items:center">
@@ -944,6 +944,7 @@ loadCheckin();
 <div class="nav active" id="nav-home" onclick="go('home',this)"><b>🏠</b>Home</div>
 <div class="nav" id="nav-mine" onclick="go('mine',this)"><b>⛏️</b>Mine</div>
 <div class="nav" id="nav-tasks" onclick="go('tasks',this)"><b>🎯</b>Tasks</div>
+<div class="nav" id="nav-friends" onclick="go('friends',this)"><b>👥</b>Friends</div>
 <div class="nav" id="nav-wallet" onclick="go('wallet',this)"><b>👛</b>Wallet</div>
 </div>
 <div id="checkinPopup" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center">
