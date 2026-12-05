@@ -446,7 +446,7 @@ document.getElementById('mine1Btn').className=m1>0?'grey':'green';
 document.getElementById('mine4Btn').className=m4>0?'grey':'green';}
 function copyRef(){
 navigator.clipboard.writeText(document.getElementById('refLink').innerText);
-alert('Referral link copied!');}
+showCheckinPopup('referral.jpg','Link Copied!','Your referral link is copied! Share it with your friends and earn 50 🌺 per friend!');}
 function saveWallet(){
 let v=document.getElementById('bep20').value.trim();
 if(!v.startsWith('0x')||v.length<10){alert('Enter valid BEP20 address');return;}
