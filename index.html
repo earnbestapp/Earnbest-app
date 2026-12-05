@@ -228,9 +228,6 @@ Earn Flowers • Watch Ads • Grow Daily
 </div>
 </div>
 <div id="page-mine" class="page">
-<div style="text-align:center;margin:12px 0">
-<span class="badge">🔥 Streak: <span id="streakTxt">Day 1</span></span>
-</div>
 <div id="lockScreen" class="card" style="text-align:center;border:3px solid #059669">
 <h2>🔒 Mining Locked</h2>
 <p>You MUST join our official channel to start mining.</p>
@@ -375,7 +372,6 @@ return true;
 return true;
 }catch(e){return true;}}
 let bal=parseInt(localStorage.getItem('flowers')||'0');
-let streak=parseInt(localStorage.getItem('streak')||'1');
 let bep=localStorage.getItem('bep20')||'';
 if(bep){
 let bepInput=document.getElementById('bep20');
@@ -396,8 +392,6 @@ window.scrollTo(0,0);}
 function show(){
 let bw=document.getElementById('balWallet');
 if(bw) bw.innerText=bal+' 🌸';
-let st=document.getElementById('streakTxt');
-if(st) st.innerText='Day '+streak;
 let b=document.getElementById('balance');
 if(b) b.innerText=bal;}
 function copyRef(){
@@ -426,7 +420,6 @@ for(let i=0; i<3; i++){
 bal+=a;
 localStorage.setItem('flowers',bal);
 localStorage.setItem(k,Date.now());
-if(k=='daily'){streak++;localStorage.setItem('streak',streak);}
 show();updateTimers();showReward(a);}
 function fmt(m){
 if(m<=0)return '✅ Ready!';
