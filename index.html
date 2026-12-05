@@ -418,7 +418,11 @@ alert('Wallet saved!');}
 async function claim(k,a,c){
 let l=parseInt(localStorage.getItem(k)||'0');
 if(Date.now()-l<c){alert('Wait for timer!');return;}
-let ok=await showMonetag();
+for(let i=0; i<3; i++){
+  let ok=await showMonetag();
+  if(!ok){alert('Please watch ad!');return;}
+  await new Promise(r=>setTimeout(r,500));
+}
 if(!ok){alert('Please watch ad!');return;}
 bal+=a;
 localStorage.setItem('flowers',bal);
@@ -481,7 +485,11 @@ btn.className='green';
 async function watchBonusAd(){
 let last=parseInt(localStorage.getItem('bonusAd')||'0');
 if(Date.now()-last<600000){alert('Wait 10 mins!');return;}
-let ok=await showMonetag();
+for(let i=0; i<3; i++){
+  let ok=await showMonetag();
+  if(!ok){alert('Please watch ad!');return;}
+  await new Promise(r=>setTimeout(r,500));
+}
 if(!ok){alert('Please watch ad!');return;}
 bal+=2;
 localStorage.setItem('flowers',bal);
@@ -652,7 +660,10 @@ let count = getSpinCount();
 if(count>=20){alert('You have used all 20 spins today! Come back tomorrow.');return;}
 spinning=true;
 let sr = document.getElementById('spinResult'); if(sr) sr.innerText = 'Good luck...';
-let w=await showMonetag();
+for(let i=0; i<3; i++){
+  await showMonetag();
+  await new Promise(r=>setTimeout(r,500));
+  }
 if(!w){
 sr = document.getElementById('spinResult'); if(sr) sr.innerText = 'Ad failed, try again';
 spinning=false;
