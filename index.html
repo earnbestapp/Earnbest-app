@@ -341,6 +341,10 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <button class="green" onclick="saveWallet()">Save Wallet Address</button>
 <p id="savedWallet" style="color:#059669;font-weight:bold"></p>
 </div>
+<div class="card">
+<h3 style="margin:0 0 10px">Withdraw History</h3>
+<div id="walletHistoryList" style="font-size:14px">No withdrawals yet</div>
+</div>
 </div>
 <script>
 if(window.Telegram && window.Telegram.WebApp){
@@ -845,7 +849,8 @@ function showReward(amount){
 function closeReward(){
   document.getElementById('rewardPopup').style.display = 'none';
 }
-function syncWalletUid(){ try{ var u=null; try{ if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user) u=Telegram.WebApp.initDataUnsafe.user; }catch(e){} var id=(u&&u.id)||(typeof myUserId!=='undefined'&&myUserId)||localStorage.getItem('my_user_id')||''; var nm=(u&&((u.first_name||'')+((u.last_name)?' '+u.last_name:'')))||localStorage.getItem('my_name')||'User'; var un=(u&&u.username)?'@'+u.username:''; var ph=(u&&u.photo_url)?u.photo_url:''; var el=document.getElementById('walletUserId'); if(el&&id) el.textContent=id; var nEl=document.getElementById('walletName'); if(nEl&&nm) nEl.textContent=nm.trim()||'User'; var uEl=document.getElementById('walletUsername'); if(uEl) uEl.textContent=un; var aEl=document.getElementById('walletAvatar'); if(aEl&&ph){ aEl.src=ph; aEl.style.display='block'; } }catch(e){} }
+function renderWalletHistory(){ try{ var hist=JSON.parse(localStorage.getItem('withdrawHistory')||'[]'); var el=document.getElementById('walletHistoryList'); if(!el) return; if(!hist.length){ el.innerHTML='No withdrawals yet'; return; } el.innerHTML=hist.map(function(h){ return '<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee"><b>'+h.amount+' Flowers</b><span style="opacity:.6;font-size:12px">'+(h.date||'')+' • '+(h.status||'Pending')+'</span></div>'; }).join(''); }catch(e){} }
+function syncWalletUid(){ renderWalletHistory();try{ var u=null; try{ if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user) u=Telegram.WebApp.initDataUnsafe.user; }catch(e){} var id=(u&&u.id)||(typeof myUserId!=='undefined'&&myUserId)||localStorage.getItem('my_user_id')||''; var nm=(u&&((u.first_name||'')+((u.last_name)?' '+u.last_name:'')))||localStorage.getItem('my_name')||'User'; var un=(u&&u.username)?'@'+u.username:''; var ph=(u&&u.photo_url)?u.photo_url:''; var el=document.getElementById('walletUserId'); if(el&&id) el.textContent=id; var nEl=document.getElementById('walletName'); if(nEl&&nm) nEl.textContent=nm.trim()||'User'; var uEl=document.getElementById('walletUsername'); if(uEl) uEl.textContent=un; var aEl=document.getElementById('walletAvatar'); if(aEl&&ph){ aEl.src=ph; aEl.style.display='block'; } }catch(e){} }
 syncWalletUid(); setInterval(syncWalletUid,1000);
 </script>
 </div>
