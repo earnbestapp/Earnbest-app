@@ -645,6 +645,7 @@ let c=parseInt(el.dataset.center);
 el.style.transform='translate(-50%,-50%) rotate('+c+'deg) translateY(-72px) rotate('+(-c-totalDeg)+'deg)';
 });}
 async function spinWheel(){
+alert("BUTTON WORKS - spinWheel reached");
 if(spinning)return;
 let count=getSpinCount();
 if(count>=10){alert('You have used all 10 spins today! Come back tomorrow.');return;}
