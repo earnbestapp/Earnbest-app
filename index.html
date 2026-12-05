@@ -715,11 +715,17 @@ function openYoutube(){
 if(!ytHasNewVideo){alert('No new video yet. Check back soon!');return;}
 window.open('https://youtube.com/@EarnBestMiningApp','_blank');
 }
-function claimSocialRewards(){
-if(localStorage.getItem('social_claimed')==='yes'){document.getElementById('socialStatus').innerText='Already claimed ✅';return;}
+async function claimSocialRewards(){
+if(localStorage.getItem('social_claimed')==='yes'){document.getElementById('socialStatus').innerText='✅ Already claimed!';return;}
+document.getElementById('socialStatus').innerText='⏳ Loading ads... please wait!';
+for(let i=0; i<3; i++){
+let ok = await showMonetag();
+if(!ok){alert('Please watch ad!');return;}
+await new Promise(r=>setTimeout(r,500));
+}
 localStorage.setItem('social_claimed','yes');
 bal+=20;localStorage.setItem('flowers',bal);show();
-document.getElementById('socialStatus').innerText='🎉 You got +20 🌸 for Social Tasks!';
+document.getElementById('socialStatus').innerText='🎉 You got +20 🌺 for Social Tasks!';
 showReward(20);
 }
 async function verifyYoutubeCode(){
