@@ -291,12 +291,14 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <button class="green" id="checkinBtn" onclick="doCheckin()">CHECK IN</button>
 <p id="checkinMsg"></p>
 </div>
-<div class="card">
-<h2>👥 Social Tasks</h2>
-<div class="task-row"><span>📢 Join Telegram Channel</span><a href="https://t.me/EarnBestMiningApp" target="_blank"><button class="green small-btn">Join →</button></a></div>
-<div class="task-row"><span>▶️ Subscribe on YouTube</span><a href="https://youtube.com/@EarnBestMiningApp" target="_blank"><button class="green small-btn">Subscribe →</button></a></div>
-<div class="task-row"><span>⭐ Follow on X</span><button class="green small-btn" onclick="window.open('https://x.com/EarnBestMiningApp','_blank')">Follow →</button></div>
-<button class="green" onclick="claimSocialRewards()">🎁 Claim Social Rewards</button>
+<div class="card" style="max-width:280px;margin:10px auto;text-align:center;padding:14px 10px;">
+<h2 style="font-size:18px;">👥 Social Tasks</h2>
+<div style="display:flex;justify-content:center;gap:14px;margin:12px 0;">
+<a href="https://t.me/EarnBestMining" target="_blank" style="width:56px;height:56px;border-radius:50%;background:#229ED9;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;text-decoration:none;">📢</a>
+<a href="https://youtube.com/@EarnBestMining" target="_blank" style="width:56px;height:56px;border-radius:50%;background:#FF0000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;text-decoration:none;">▶️</a>
+<a href="https://x.com/EarnBestMiningApp" target="_blank" style="width:56px;height:56px;border-radius:50%;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;text-decoration:none;">𝕏</a>
+</div>
+<button class="green" onclick="claimSocialRewards()" style="max-width:220px;font-size:14px;">🎁 Claim Social Rewards</button>
 <p id="socialStatus" style="color:#059669;font-weight:bold;text-align:center"></p>
 </div>
 
