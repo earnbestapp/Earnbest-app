@@ -261,6 +261,8 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:26px solid #ff4757;z-index:999"></div>
 </div>
 <button id="spinBtn" onclick="spinWheel()" class="green" style="width:100%;padding:14px;font-size:18px;margin-top:12px">🎡 SPIN NOW</button>
+<p id="spinResult" style="text-align:center; font-weight:bold; margin-top:8px;"></p>
+<p id="spinsLeft" style="text-align:center; margin-top:2px;">Spins left: 10</p>
 </div>
 </div>
 <div class="card">
@@ -678,12 +680,12 @@ localStorage.setItem('spinCount',count+1);
 show();updateSpinTimer();
 document.getElementById('spinResult').innerText='🎉 You won '+win+' 🌸! Spins left: '+(9-count)+' / 10';
 spinning=false;
-showReward(winAmount);
+showReward(win);
 },2600);}
 function updateSpinTimer(){
 let count=getSpinCount();
 let left=10-count;
-document.getElementById('spinTimer').innerText=left>0?'Spins left: '+left+' / 10':'No spins left today - come back tomorrow!';
+document.getElementById('spinsLeft').innerText='Spins left: '+left;
 document.getElementById('spinBtn').className=left>0?'green':'grey';}
 updateSpinTimer();
 // --- SOCIAL + YOUTUBE BUTTON COLOR ---
