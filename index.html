@@ -284,8 +284,8 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 </div>
 </div>
 <div id="page-tasks" class="page">
-<div class="card" style="text-align:center">
-<h2>📅 Daily Check-in</h2>
+<div class="card" style="max-width:340px;margin:10px auto;padding:14px 10px">
+<h2 style="font-size:22px">✍️ Daily Check-in</h2>
 <p id="checkinText">Loading...</p>
 <div id="checkinDays"></div>
 <button class="green" id="checkinBtn" onclick="doCheckin()">CHECK IN</button>
@@ -905,6 +905,12 @@ b.textContent='CHECK IN DAY '+n;
 b.disabled=false;
 }
 }
+function showCheckinPopup(img,title,msg){
+document.getElementById('checkinPopupImg').src=img;
+document.getElementById('checkinPopupTitle').textContent=title;
+document.getElementById('checkinPopupMsg').textContent=msg;
+document.getElementById('checkinPopup').style.display='flex';
+  }
 async function doCheckin(){
 let day=parseInt(localStorage.getItem('ck_day')||'0');
 let last=localStorage.getItem('ck_last');
@@ -920,13 +926,13 @@ if(!ok){alert('Please watch ad!');return;}
 await new Promise(r=>setTimeout(r,500));
 }
 bal+=50;
-alert('🎉 7-Day Streak! You got 50 🌺');
+showCheckinPopup('reward.jpg','🎉 7-Day Streak!','You got 50 🌺! Streak restarted!');
 localStorage.setItem('ck_day','0');
 localStorage.setItem('ck_last',t);
 }else{
 localStorage.setItem('ck_day',String(n));
 localStorage.setItem('ck_last',t);
-alert('Day '+n+' checked in ✅ Come back tomorrow!');
+showCheckinPopup('checkin.jpg','Day '+n+' Checked In ✅','Come back tomorrow to keep your streak!');
 }
 localStorage.setItem('flowers',bal);
 show();loadCheckin();
@@ -939,6 +945,14 @@ loadCheckin();
 <div class="nav" id="nav-mine" onclick="go('mine',this)"><b>⛏️</b>Mine</div>
 <div class="nav" id="nav-tasks" onclick="go('tasks',this)"><b>🎯</b>Tasks</div>
 <div class="nav" id="nav-wallet" onclick="go('wallet',this)"><b>👛</b>Wallet</div>
+</div>
+<div id="checkinPopup" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center">
+<div style="background:white;border-radius:20px;padding:0 0 16px;max-width:300px;width:90%;text-align:center;overflow:hidden">
+<img id="checkinPopupImg" src="" style="width:100%;height:180px;object-fit:cover">
+<h3 id="checkinPopupTitle" style="margin:12px 10px 4px;font-size:19px"></h3>
+<p id="checkinPopupMsg" style="margin:0 14px 14px;color:#555;font-size:14px"></p>
+<button onclick="document.getElementById('checkinPopup').style.display='none'" style="background:#22c55e;color:white;border:none;padding:10px 30px;border-radius:20px;font-weight:bold;font-size:15px">OK 🎉</button>
+</div>
 </div>
 </body>
 </html>
