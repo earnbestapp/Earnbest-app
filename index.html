@@ -321,6 +321,10 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 </div>
 </div>
 <div id="page-wallet" class="page">
+<div class="card" style="display:flex;justify-content:space-between;align-items:center">
+<div><div style="font-size:13px;opacity:.7">Your User ID</div><b id="walletUserId" style="font-size:16px">Loading...</b></div>
+<button onclick="navigator.clipboard.writeText(document.getElementById('walletUserId').textContent);this.textContent='Copied!'" style="background:#22c55e;color:#fff;border:0;padding:8px 12px;border-radius:10px;font-weight:700">Copy</button>
+</div>
 <div class="bal-card">
 <div>YOUR BALANCE</div>
 <div class="bal" id="balWallet">0 🌸</div>
@@ -837,6 +841,8 @@ function showReward(amount){
 function closeReward(){
   document.getElementById('rewardPopup').style.display = 'none';
 }
+function syncWalletUid(){ try{ var id=(typeof myUserId!=='undefined'&&myUserId)||localStorage.getItem('my_user_id')||''; var el=document.getElementById('walletUserId'); if(el&&id) el.textContent=id; }catch(e){} }
+syncWalletUid(); setInterval(syncWalletUid,1000);
 </script>
 </div>
 <div class="bottom" style="display:flex !important; position:fixed !important; bottom:0 !important; left:0 !important; right:0 !important; height:70px !important; background:#ffffff !important; z-index:99999 !important; border-top:2px solid #000 !important;">
