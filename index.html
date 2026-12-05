@@ -321,9 +321,13 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 </div>
 </div>
 <div id="page-wallet" class="page">
-<div class="card" style="display:flex;justify-content:space-between;align-items:center">
-<div><div style="font-size:13px;opacity:.7">Your User ID</div><b id="walletUserId" style="font-size:16px">Loading...</b></div>
-<button onclick="navigator.clipboard.writeText(document.getElementById('walletUserId').textContent);this.textContent='Copied!'" style="background:#22c55e;color:#fff;border:0;padding:8px 12px;border-radius:10px;font-weight:700">Copy</button>
+<div class="card" style="display:flex;gap:12px;align-items:center">
+<img id="walletAvatar" src="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;background:#e5e7eb;display:none">
+<div>
+<div id="walletName" style="font-weight:800;font-size:17px">Loading...</div>
+<div id="walletUsername" style="font-size:13px;opacity:.7"></div>
+<div style="font-size:12px;opacity:.7">ID: <b id="walletUserId">Loading...</b></div>
+</div>
 </div>
 <div class="bal-card">
 <div>YOUR BALANCE</div>
@@ -841,7 +845,7 @@ function showReward(amount){
 function closeReward(){
   document.getElementById('rewardPopup').style.display = 'none';
 }
-function syncWalletUid(){ try{ var id=(typeof myUserId!=='undefined'&&myUserId)||localStorage.getItem('my_user_id')||''; var el=document.getElementById('walletUserId'); if(el&&id) el.textContent=id; }catch(e){} }
+function syncWalletUid(){ try{ var u=null; try{ if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user) u=Telegram.WebApp.initDataUnsafe.user; }catch(e){} var id=(u&&u.id)||(typeof myUserId!=='undefined'&&myUserId)||localStorage.getItem('my_user_id')||''; var nm=(u&&((u.first_name||'')+((u.last_name)?' '+u.last_name:'')))||localStorage.getItem('my_name')||'User'; var un=(u&&u.username)?'@'+u.username:''; var ph=(u&&u.photo_url)?u.photo_url:''; var el=document.getElementById('walletUserId'); if(el&&id) el.textContent=id; var nEl=document.getElementById('walletName'); if(nEl&&nm) nEl.textContent=nm.trim()||'User'; var uEl=document.getElementById('walletUsername'); if(uEl) uEl.textContent=un; var aEl=document.getElementById('walletAvatar'); if(aEl&&ph){ aEl.src=ph; aEl.style.display='block'; } }catch(e){} }
 syncWalletUid(); setInterval(syncWalletUid,1000);
 </script>
 </div>
