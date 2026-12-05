@@ -645,15 +645,15 @@ let c=parseInt(el.dataset.center);
 el.style.transform='translate(-50%,-50%) rotate('+c+'deg) translateY(-72px) rotate('+(-c-totalDeg)+'deg)';
 });}
 async function spinWheel(){
-alert("BUTTON WORKS - spinWheel reached");
 if(spinning)return;
-let count=getSpinCount();
+let count = getSpinCount();
+alert("COUNT=" + count);
 if(count>=10){alert('You have used all 10 spins today! Come back tomorrow.');return;}
 spinning=true;
-document.getElementById('spinResult').innerText='Loading...';
+let sr = document.getElementById('spinResult'); if(sr) sr.innerText = 'Good luck...';
 let w=await showMonetag();
 if(!w){
-document.getElementById('spinResult').innerText='Loading...';
+sr = document.getElementById('spinResult'); if(sr) sr.innerText = 'Ad failed, try again';
 spinning=false;
 return;}
 let prizes=[
