@@ -418,9 +418,8 @@ alert('Wallet saved!');}
 async function claim(k,a,c){
 let l=parseInt(localStorage.getItem(k)||'0');
 if(Date.now()-l<c){alert('Wait for timer!');return;}
-if(k!=='daily'){
 let ok=await showMonetag();
-if(!ok){alert('Please watch ad!');return;}}
+if(!ok){alert('Please watch ad!');return;}
 bal+=a;
 localStorage.setItem('flowers',bal);
 localStorage.setItem(k,Date.now());
