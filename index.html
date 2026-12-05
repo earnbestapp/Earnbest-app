@@ -248,7 +248,7 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <h2>🎡 Spin Wheel</h2>
 <p>Spin 10 times a day! Watch ad to spin. Win up to 50 🌸</p>
 <div style="position:relative;width:200px;height:200px;margin:20px auto 15px">
-<div class="wheel-pointer"></div>
+
 <div id="wheel" style="width:200px;height:200px;border-radius:50%;border:8px solid #059669;position:relative;transition:transform 2.5s;background:conic-gradient(#f59e0b 0 60deg,#10b981 60deg 120deg,#3b82f6 120deg 180deg,#ef4444 180deg 240deg,#a855f7 240deg 300deg,#f97316 300deg 360deg)">
 <span style="position:absolute;left:50%;top:50%;background:#fff;border-radius:50%;padding:10px;transform:translate(-50%,-50%);z-index:2">🎡</span>
 <span class="wheel-num" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(30deg) translateY(-70px);font-weight:900">50</span>
@@ -258,10 +258,7 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <span class="wheel-num" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(270deg) translateY(-70px);font-weight:900">10</span>
 <span class="wheel-num" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(330deg) translateY(-70px);font-weight:900">5</span>
 </div>
-</div>
-<div class="timer" id="spinTimer">Spins left: 10 / 10</div>
-<button class="green" id="spinBtn" onclick="spinWheel()">🎡 Spin Now - Watch Ad</button>
-<p id="spinResult" style="font-weight:bold;color:#059669"></p>
+<div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:26px solid #ff4757;z-index:999"></div>
 </div>
 <div class="card">
 <h2>🎁 Check in </h2>
