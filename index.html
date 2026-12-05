@@ -423,7 +423,6 @@ for(let i=0; i<3; i++){
   if(!ok){alert('Please watch ad!');return;}
   await new Promise(r=>setTimeout(r,500));
 }
-if(!ok){alert('Please watch ad!');return;}
 bal+=a;
 localStorage.setItem('flowers',bal);
 localStorage.setItem(k,Date.now());
@@ -490,7 +489,6 @@ for(let i=0; i<3; i++){
   if(!ok){alert('Please watch ad!');return;}
   await new Promise(r=>setTimeout(r,500));
 }
-if(!ok){alert('Please watch ad!');return;}
 bal+=2;
 localStorage.setItem('flowers',bal);
 localStorage.setItem('bonusAd',Date.now());
@@ -659,15 +657,16 @@ if(spinning)return;
 let count = getSpinCount();
 if(count>=20){alert('You have used all 20 spins today! Come back tomorrow.');return;}
 spinning=true;
-let sr = document.getElementById('spinResult'); if(sr) sr.innerText = 'Good luck...';
+let w=true;
 for(let i=0; i<3; i++){
-  await showMonetag();
+  w=await showMonetag();
+  if(!w){spinning=false;return;}
   await new Promise(r=>setTimeout(r,500));
-  }
+}
 if(!w){
-sr = document.getElementById('spinResult'); if(sr) sr.innerText = 'Ad failed, try again';
-spinning=false;
-return;}
+  sr = document.getElementById('spinResult...
+  spinning=false;
+  return;}
 let prizes=[
 {val:50,center:30},
 {val:25,center:90},
