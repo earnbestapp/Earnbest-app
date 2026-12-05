@@ -306,7 +306,7 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <h2>🎯 Tasks</h2>
 <div class="task-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span>📺 Watch Bonus Ad<br><small>+2 🌺 • 10 mins wait</small></span><button id="bonusAdBtn" class="green" onclick="watchBonusAd()" style="max-width:90px;margin:0;flex-shrink:0;">Watch</button></div>
 <div class="timer" id="bonusAdTimer">Ready!</div>
-<div class="task-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;"><span>▶️ YouTube Watch<br><small>+15 🌺 • Enter code</small></span><button onclick="watchYoutube()" style="max-width:90px;margin:0;flex-shrink:0;background:#e5e7eb;border:none;border-radius:10px;font-weight:bold;padding:10px 6px;">Watch</button></div>
+<div class="task-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;"><span>▶️ YouTube Watch<br><small>+15 🌺 • Enter code</small></span><button id="ytWatchBtn" onclick="watchYoutube()" style="max-width:90px;margin:0;flex-shrink:0;background:#e5e7eb;border:none;border-radius:10px;font-weight:bold;padding:10px 6px;">Watch</button></div>
 <input id="ytCode" placeholder="Enter code e.g. EB2026">
 <button class="green" onclick="verifyYoutubeCode()" style="background:linear-gradient(90deg,#0ea5e9,#22d3ee)">🔑 Verify Code</button>
 <p id="ytStatus" style="color:#059669;font-weight:bold"></p>
@@ -704,11 +704,13 @@ let ytHasNewVideo = true;
 let ytVerifiedCode = "";
 let YOUTUBE_CODES = ["EB2026","FLOWER15","EARNBEST","BONUS15"];
 function updateYtButton(){
-let btn=document.getElementById('ytWatchBtn');
-if(!btn) return;
-if(ytVerifiedCode){btn.className='small-btn btn-green';btn.innerText='Verified ✅';}
-else if(ytHasNewVideo){btn.className='small-btn btn-red';btn.innerText='Watch';}
-else{btn.className='small-btn btn-grey';btn.innerText='No Video';}
+  let btn=document.getElementById('ytWatchBtn');
+  if(!btn) return;
+  let used=JSON.parse(localStorage.getItem('yt_used')||'[]');
+  // If there is any code in YOUTUBE_CODES that is NOT yet used = NEW video = RED
+  let hasNew = YOUTUBE_CODES.some(c=>!used.includes(c));
+  if(hasNew){btn.className='small-btn btn-red';}
+  else{btn.className='small-btn btn-grey';}
 }
 function openYoutube(){
 if(!ytHasNewVideo){alert('No new video yet. Check back soon!');return;}
@@ -946,6 +948,7 @@ localStorage.setItem('flowers',bal);
 show();loadCheckin();
 }
 loadCheckin();
+updateYtButton();
 </script>
 </div>
 <div class="bottom" style="display:flex !important; position:fixed !important; bottom:0 !important; left:0 !important; right:0 !important; height:70px !important; background:#ffffff !important; z-index:99999 !important; border-top:2px solid #000 !important;">
