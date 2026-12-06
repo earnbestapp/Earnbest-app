@@ -794,6 +794,11 @@ used.push(ytVerifiedCode);
 localStorage.setItem('yt_used_codes',JSON.stringify(used));
 bal+=15;
 localStorage.setItem('flowers',bal);
+// Save Flowers to Firebase - App Pool
+if(window.db && window.firebaseTools){
+  const userId = localStorage.getItem('user_id') || 'guest_' + (localStorage.getItem('device_id') || 'unknown');
+  window.firebaseTools.setDoc(window.firebaseTools.doc(window.db, 'app_pool', userId), { flowers: bal, lastUpdate: Date.now() }, { merge: true });
+}
 show();
 document.getElementById('ytStatus').innerText='🎉 You got +15 🌺!';
 document.getElementById('ytClaimBtn').style.display='none';
