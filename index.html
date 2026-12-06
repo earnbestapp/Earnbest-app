@@ -316,23 +316,10 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <!-- QUIZ - TELEGRAM + 3 ADS -->
 <div class="card">
   <h2>🧠 Daily Quiz</h2>
-  <p>1. Answer in Telegram<br>2. Enter Code<br>3. Watch 3 Ads = <b>+5 🌸</b></p>
-  <a href="https://t.me/EarnBestMiningApp" target="_blank"><button class="green small-btn" style="width:80%;display:block;margin:10px auto;">Go to Quiz in Telegram →</button></a>
-  <p id="quizAdStatus" style="text-align:center;font-weight:bold;">Ads Watched: 0 / 3</p>
-  <input id="quizCode" placeholder="Enter quiz code from Telegram" style="width:85%;padding:8px;margin:8px auto;display:block;border-radius:8px;border:1px solid #ddd;text-align:center;">
-  <button class="green" style="width:80%;display:block;margin:10px auto;" onclick="submitQuizCode()">Claim Quiz Reward</button>
+  <a href="https://t.me/EarnBestMiningApp" target="_blank"><button class="green small-btn" style="width:50%;display:block;margin:5px auto;">Go to Quiz in Telegram</button></a>
+  <input id="quizCode" placeholder="Enter quiz code from Telegram" style="width:45%;padding:4px;margin:4px auto;display:block;border-radius:4px;border:1px solid #ddd;text-align:center;">
+  <button class="green" style="width:40%;display:block;margin:5px auto;" onclick="submitQuizCode()">Claim Quiz Reward</button>
   <p id="quizStatus" style="color:#059669;font-weight:bold;text-align:center;"></p>
-</div>
-
-<!-- POLL - TELEGRAM + 3 ADS -->
-<div class="card">
-  <h2>🗳️ Daily Poll</h2>
-  <p>1. Vote in Telegram<br>2. Enter Code<br>3. Watch 3 Ads = <b>+5 🌸</b></p>
-  <a href="https://t.me/EarnBestMiningApp" target="_blank"><button class="green small-btn" style="width:80%;display:block;margin:10px auto;">Vote in Telegram →</button></a>
-  <p id="pollAdStatus" style="text-align:center;font-weight:bold;">Ads Watched: 0 / 3</p>
-  <input id="pollCode" placeholder="Enter poll code from Telegram" style="width:85%;padding:8px;margin:8px auto;display:block;border-radius:8px;border:1px solid #ddd;text-align:center;">
-  <button class="green" style="width:80%;display:block;margin:10px auto;" onclick="submitPollCode()">Claim Poll Reward</button>
-  <p id="pollStatus" style="color:#059669;font-weight:bold;text-align:center;"></p>
 </div>
 <div id="page-friends" class="page">
 <div class="card">
@@ -994,7 +981,7 @@ async function watchQuizAd(){
 }
 
 async function watchPollAd(){
-  if(pollAds >= 3){ alert("You already watched 3 ads for Poll!"); return; }
+  if(pollAds >= 3){ alert("Poll done for today!"); return; }
   let ok = await showMonetag();
   if(!ok){ alert('Please watch ad!'); return; }
   pollAds++;
@@ -1010,7 +997,7 @@ async function submitQuizCode(){
   let code = document.getElementById('quizCode').value.trim().toUpperCase();
   if(!code){ alert("Enter code first!"); return; }
   if(code !== QUIZ_CODE){
-    document.getElementById('quizStatus').innerText = "❌ Wrong code. Answer in Telegram first!";
+    document.getElementById('quizStatus').innerText = "❌ Wrong code. Please get answer in Telegram!";
     return;
   }
   // Code correct -> now show 3 Monetag ads
@@ -1027,32 +1014,6 @@ async function submitQuizCode(){
   showReward(5);
   document.getElementById('quizStatus').innerText = "🎉 Correct! +5 🌸";
 }
-
-async function submitPollCode(){
-  let today = new Date().toDateString();
-  if(localStorage.getItem('poll_done') === today){
-    document.getElementById('pollStatus').innerText = "✅ Already claimed today!";
-    return;
-  }
-  let code = document.getElementById('pollCode').value.trim().toUpperCase();
-  if(!code){ alert("Enter code first!"); return; }
-  if(code !== POLL_CODE){
-    document.getElementById('pollStatus').innerText = "❌ Wrong code. Vote in Telegram first!";
-    return;
-  }
-  document.getElementById('pollStatus').innerText = "⏳ Showing Ad 1/3...";
-  for(let i=0;i<3;i++){
-    let ok = await showMonetag();
-    if(!ok){ document.getElementById('pollStatus').innerText = "⚠️ Please watch ad! Click Claim again."; return; }
-    document.getElementById('pollStatus').innerText = "⏳ Showing Ad " + (i+1) + "/3...";
-  }
-  localStorage.setItem('poll_done', today);
-  bal += 5;
-  localStorage.setItem('flowers', bal);
-  show();
-  showReward(5);
-  document.getElementById('pollStatus').innerText = "🎉 Thanks for voting! +5 🌸";
-  }
 </script>
 </div>
 <div class="bottom" style="display:flex !important; position:fixed !important; bottom:0 !important; left:0 !important; right:0 !important; height:70px !important; background:#ffffff !important; z-index:99999 !important; border-top:2px solid #000 !important;">
