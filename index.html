@@ -1018,6 +1018,11 @@ async function submitQuizCode(){
   localStorage.setItem('quiz_done', today);
   bal += 5;
   localStorage.setItem('flowers', bal);
+  // Save Flowers to Firebase - App Pool
+if(window.db && window.firebaseTools){
+  const userId = localStorage.getItem('user_id') || 'guest_' + (localStorage.getItem('device_id') || 'unknown');
+  window.firebaseTools.setDoc(window.firebaseTools.doc(window.db, 'app_pool', userId), { flowers: bal, lastUpdate: Date.now() }, { merge: true });
+    }
   show();
   showReward(5);
   document.getElementById('quizStatus').innerText = "🎉 Correct! +5 🌸";
