@@ -959,21 +959,17 @@ show();loadCheckin();
 loadCheckin();
 updateYtButton();
 // --- QUIZ + POLL : TELEGRAM + 3 ADS ---
-let QUIZ_CODE = "QUIZ1";
-let POLL_CODE = "VOTE1";
+let QUIZ_CODE = "INTRO";
 
 let quizAds = parseInt(localStorage.getItem('quiz_ads')||'0');
-let pollAds = parseInt(localStorage.getItem('poll_ads')||'0');
 
 function updateAdCounters(){
   let q = document.getElementById('quizAdStatus');
-  let p = document.getElementById('pollAdStatus');
   if(q) q.innerText = "Ads Watched: " + quizAds + " / 3";
-  if(p) p.innerText = "Ads Watched: " + pollAds + " / 3";
 }
 
 async function watchQuizAd(){
-  if(quizAds >= 3){ alert("You already watched 3 ads for Quiz!"); return; }
+  if(quizAds >= 3){ alert("Quiz done for today!"); return; }
   let ok = await showMonetag();
   if(!ok){ alert('Please watch ad!'); return; }
   quizAds++;
@@ -981,14 +977,6 @@ async function watchQuizAd(){
   updateAdCounters();
 }
 
-async function watchPollAd(){
-  if(pollAds >= 3){ alert("Poll done for today!"); return; }
-  let ok = await showMonetag();
-  if(!ok){ alert('Please watch ad!'); return; }
-  pollAds++;
-  localStorage.setItem('poll_ads', pollAds);
-  updateAdCounters();
-}
 async function submitQuizCode(){
   let today = new Date().toDateString();
   if(localStorage.getItem('quiz_done') === today){
