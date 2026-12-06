@@ -521,6 +521,11 @@ for(let i=0; i<3; i++){
 }
 bal+=2;
 localStorage.setItem('flowers',bal);
+// Save Flowers to Firebase - App Pool
+if(window.db && window.firebaseTools){
+  const userId = localStorage.getItem('user_id') || 'guest_' + (localStorage.getItem('device_id') || 'unknown');
+  window.firebaseTools.setDoc(window.firebaseTools.doc(window.db, 'app_pool', userId), { flowers: bal, lastUpdate: Date.now() }, { merge: true });
+}
 localStorage.setItem('bonusAd',Date.now());
 show();updateBonusAdTimer();
 showReward(2);
@@ -753,7 +758,13 @@ if(!ok){alert('Please watch ad!');return;}
 await new Promise(r=>setTimeout(r,500));
 }
 localStorage.setItem('social_claimed','yes');
-bal+=20;localStorage.setItem('flowers',bal);show();
+bal+=20;localStorage.setItem('flowers',bal);
+// Save Flowers to Firebase - App Pool
+if(window.db && window.firebaseTools){
+  const userId = localStorage.getItem('user_id') || 'guest_' + (localStorage.getItem('device_id') || 'unknown');
+  window.firebaseTools.setDoc(window.firebaseTools.doc(window.db, 'app_pool', userId), { flowers: bal, lastUpdate: Date.now() }, { merge: true });
+}
+show();
 document.getElementById('socialStatus').innerText='🎉 You got +20 🌺 for Social Tasks!';
 showReward(20);
 }
