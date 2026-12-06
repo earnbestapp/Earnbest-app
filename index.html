@@ -313,13 +313,14 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <button class="green" id="ytClaimBtn" onclick="claimYoutubeReward()" style="display:none">🎁 Claim 15 🌺</button>
 </div>
 </div>
-<!-- QUIZ - TELEGRAM + 3 ADS -->
-<div class="card">
-  <h2>🧠 Daily Quiz</h2>
-  <a href="https://t.me/EarnBestMiningApp" target="_blank"><button class="green small-btn" style="width:50%;display:block;margin:5px auto;">Go to Quiz in Telegram</button></a>
-  <input id="quizCode" placeholder="Enter quiz code from Telegram" style="width:45%;padding:4px;margin:4px auto;display:block;border-radius:4px;border:1px solid #ddd;text-align:center;">
-  <button class="green" style="width:40%;display:block;margin:5px auto;" onclick="submitQuizCode()">Claim Quiz Reward</button>
-  <p id="quizStatus" style="color:#059669;font-weight:bold;text-align:center;"></p>
+<!-- QUIZ - COMPACT -->
+<div class="card" style="padding:12px 14px;">
+  <h2 style="font-size:18px;margin:0 0 4px;">🧠 Daily Quiz</h2>
+  <div style="display:flex;gap:6px;align-items:center;">
+    <input id="quizCode" placeholder="Enter quiz code" style="flex:1;min-width:0;padding:10px;border-radius:8px;border:1px solid #ddd;">
+    <button class="green" style="width:auto;white-space:nowrap;padding:10px 12px;font-size:14px;margin:0;" onclick="submitQuizCode()">Claim</button>
+  </div>
+  <p id="quizStatus" style="color:#059669;font-weight:bold;text-align:center;margin:6px 0 0;font-size:13px;"></p>
 </div>
 <div id="page-friends" class="page">
 <div class="card">
