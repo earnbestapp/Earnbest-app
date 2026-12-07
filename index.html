@@ -619,30 +619,6 @@ async function openSquad(squadId){
   }
 }
 
-  for(let g=1; g<=10; g++){
-    let groupId = 'group_'+g;
-    let isDrawnGroup = resultData && resultData.groupId === groupId;
-    let groupLocked = isDrawnGroup && isCooldown;
-
-    let html = `<div style="border:1px solid #444;padding:10px;margin:10px;border-radius:10px">
-      <b>Group ${g} ${groupLocked ? '🔒 COOLDOWN - Opens in 1 Hour' : ''}</b><br><br>`;
-    for(let av of AVATARS){
-      const ref = window.firebaseTools.doc(window.db, "jackpot_squads", squadId, "groups", groupId, "avatars", av);
-      const snap = await window.firebaseTools.getDoc(ref);
-      const data = snap.exists() ? snap.data() : {members:0, coins:0, jackpot_purse:0};
-      const isFull = data.members >= 100;
-      // COINS HIDDEN LOGIC
-      let coinsText = showCoins ? `Coins: ${data.coins}` : `Coins: ??? 🔒`;
-      html += `<button ${isFull||groupLocked?'disabled':''} onclick="joinAvatar('${squadId}','${groupId}','${av}')" style="margin:3px;padding:8px;">${av.toUpperCase()} - ${data.members}/100 ${isFull?'(FULL 🔒)':''} - ${coinsText}</button>`;
-    }
-    html += `<br><br>
-      <button ${groupLocked?'disabled':''} onclick="dailyBoost('${squadId}','${groupId}')" style="padding:10px;">🚀 DAILY GROUP BOOST - ${JACKPOT[squadId].dailyAds} Ads</button>
-      <button ${groupLocked?'disabled':''} onclick="boostCoins('${squadId}','${groupId}')" style="padding:10px;">🪙 BOOST COINS</button>
-    </div>`;
-    box.innerHTML += html;
-  }
-}
-
 // ===== ADMIN: ANNOUNCE RESULT - YOU RUN THIS =====
 // Example: announceResult('50','group_1','wolf')
 async function announceResult(squadId, groupId, winnerAvatar){
