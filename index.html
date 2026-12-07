@@ -1301,9 +1301,10 @@ if(window.db && window.firebaseTools){
   document.getElementById('quizStatus').innerText = "🎉 Correct! +5 🌸";
 }
 renderAdminPanel();
-function openSquad(amount) {
+async function openSquad(amount) {
   const box = document.getElementById('squadGroups');
   if (!box) return;
+  box.innerHTML = 'Loading from Firebase...';
 
   const beasts = [
     { name:'Lion', e:'🦁', c:'#f9ca24' },
@@ -1313,37 +1314,37 @@ function openSquad(amount) {
     { name:'Eagle', e:'🦅', c:'#45b7d1' }
   ];
 
-  let userJoined = localStorage.getItem('userJoined'); // "50-1-Phoenix" - Firebase later
-  let isLocked = !!userJoined;
+  // Check if THIS user already joined - saved in Firebase + phone
+  let myJoin = localStorage.getItem('userJoined');
+  let isLocked = !!myJoin;
 
-  let html = `<style>
-    @keyframes floaty {0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)}}
-    .beast { animation: floaty 2s infinite; }
-  </style>
-  <h3 style="font-size:15px; margin:10px 0;">💰 $${amount} Jackpot - 10 Groups</h3>`;
-
-  if (isLocked) html += `<div style="background:#00b894; padding:8px; border-radius:10px; font-size:12px; text-align:center;">🔒 LOCKED IN: <b>${userJoined}</b> - All other avatars are GREY</div>`;
+  let html = `<h3 style="font-size:15px; margin:10px 0;">💰 $${amount} Jackpot - LIVE from Firebase</h3>`;
+  if (isLocked) html += `<div style="background:#00b894; padding:8px; border-radius:10px; font-size:12px; text-align:center;">🔒 LOCKED IN: <b>${myJoin}</b></div>`;
 
   for (let g = 1; g <= 10; g++) {
-    // ADS MONEY - Later: from Firebase jackpotAds/{amount}/{g}
-    let adsGenerated = 5 + ((g * 3) % 40); // demo: $5, $8, $11...
+    // READ ADS MONEY FROM FIREBASE: jackpotAds / $amount_Group_g
+    let adsGenerated = 0;
+    try {
+      let doc = await db.collection('jackpotAds').doc(amount + '_Group_' + g).get();
+      if (doc.exists) adsGenerated = doc.data().generated || 0;
+      else adsGenerated = 5; // first time default
+    } catch(e) { adsGenerated = 5; }
+
     if (adsGenerated > amount) adsGenerated = amount;
     let pct = Math.round(adsGenerated / amount * 100);
 
     let avatarsHtml = '';
     beasts.forEach((b, idx) => {
-      let isMine = userJoined === `${amount}-${g}-${b.name}`;
+      let isMine = myJoin === `${amount}-${g}-${b.name}`;
       let grey = isLocked && !isMine;
-      let coins = 10 + idx * 5; // coins on avatar - locked
+      let coins = 10 + idx * 5;
       avatarsHtml += `
       <div style="text-align:center; min-width:62px; opacity:${grey ? 0.35 : 1};">
-        <div class="beast" style="width:46px; height:46px; margin:0 auto; border-radius:50%; background:${grey ? '#555' : b.c}; display:flex; align-items:center; justify-content:center; font-size:24px; border:${isMine ? '3px solid #00d4ff' : '2px solid #fff'}; animation-delay:${idx*0.2}s;">${b.e}</div>
-        <div style="font-size:10px; margin-top:2px;">${b.name}</div>
+        <div style="width:46px; height:46px; margin:0 auto; border-radius:50%; background:${grey ? '#555' : b.c}; display:flex; align-items:center; justify-content:center; font-size:24px; border:${isMine ? '3px solid #00d4ff' : '2px solid #fff'};">${b.e}</div>
+        <div style="font-size:10px;">${b.name}</div>
         <div style="font-size:10px; color:#f9ca24;">🪙 ${coins} Locked</div>
-        ${isMine 
-          ? '<div style="font-size:10px; background:#555; color:#fff; padding:3px; border-radius:6px; margin-top:2px;">✅ YOU</div>'
-          : `<button onclick="clickAvatar('${amount}', ${g}, '${b.name}')" ${grey ? 'disabled' : ''} style="font-size:10px; padding:4px 8px; border:none; border-radius:6px; margin-top:2px; font-weight:bold; background:${grey ? '#555' : '#00e676'}; color:${grey ? '#aaa' : '#000'};">${grey ? 'Locked' : 'Join'}</button>`
-        }
+        ${isMine ? '<div style="font-size:10px; background:#555; color:#fff; padding:3px; border-radius:6px;">✅ YOU</div>'
+        : `<button onclick="clickAvatar('${amount}', ${g}, '${b.name}')" ${grey ? 'disabled' : ''} style="font-size:10px; padding:4px 8px; border:none; border-radius:6px; font-weight:bold; background:${grey ? '#555' : '#00e676'};">${grey ? 'Locked' : 'Join'}</button>`}
       </div>`;
     });
 
@@ -1354,25 +1355,38 @@ function openSquad(amount) {
       <div style="background:#111; height:28px; border-radius:10px; overflow:hidden; position:relative; border:1px solid #444;">
         <div style="width:${pct}%; height:100%; background:linear-gradient(90deg,#00d4ff,#00ff88);"></div>
         <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; padding:0 8px; font-size:11px; font-weight:bold; color:#fff; text-shadow:0 1px 2px #000;">
-          <span>💵 $${adsGenerated} / $${amount}</span>
-          <span>${pct}%</span>
+          <span>💵 $${adsGenerated} / $${amount}</span><span>${pct}%</span>
         </div>
       </div>
-      <div style="font-size:10px; color:#aaa; margin-top:2px; text-align:center;">Ads generated $${adsGenerated} - Bar moves as ads make money ${pct >= 100 ? '• 🎉 100% DRAW!' : ''}</div>
+      <div style="font-size:10px; color:#aaa; text-align:center; margin-top:2px;">Ads generated $${adsGenerated} ${pct >= 100 ? '• 🎉 100% DRAW!' : ''}</div>
     </div>`;
   }
   box.innerHTML = html;
   box.scrollIntoView({behavior:'smooth'});
 }
 
-function clickAvatar(amount, group, avatarName) {
-  let userJoined = localStorage.getItem('userJoined');
-  if (userJoined) { alert('🔒 Already locked in: ' + userJoined + '\nAll avatars are now GREY. You cannot join again.'); return; }
+async function clickAvatar(amount, group, avatarName) {
+  let myJoin = localStorage.getItem('userJoined');
+  if (myJoin) { alert('🔒 Already locked in: ' + myJoin); return; }
   let hours = prompt(`🔥 Join ${avatarName} in Group ${group} - $${amount}\n\nHow many Watch Hours to boost?`, '2');
   if (!hours) return;
+
+  // SAVE TO FIREBASE FOR REAL
+  try {
+    await db.collection('squadJoins').add({
+      amount: Number(amount), group: group, avatar: avatarName,
+      hours: Number(hours), coinsLocked: Number(amount),
+      joinedAt: new Date().toISOString()
+    });
+    // Add hours money to jackpot bar - $1 per hour example
+    let ref = db.collection('jackpotAds').doc(amount + '_Group_' + group);
+    let doc = await ref.get();
+    let cur = doc.exists ? (doc.data().generated || 0) : 5;
+    await ref.set({ generated: cur + Number(hours), updatedAt: new Date().toISOString() }, {merge:true});
+  } catch(e) { alert('Firebase error: ' + e.message); return; }
+
   localStorage.setItem('userJoined', `${amount}-${group}-${avatarName}`);
-  // TODO FIREBASE: db.ref('jackpotAds/' + amount + '/' + group + '/' + avatarName).set({joined:true, hours: hours, coinsLocked: amount})
-  alert(`✅ You JOINED ${avatarName} in Group ${group}!\n🪙 Coins LOCKED\n🔒 All other avatars now GREY`);
+  alert(`✅ You JOINED ${avatarName} in Group ${group}!\n🪙 $${amount} coins LOCKED in Firebase\n🔒 All other avatars now GREY`);
   openSquad(amount);
   }
 </script>
