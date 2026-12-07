@@ -1305,37 +1305,65 @@ function openSquad(amount) {
   const box = document.getElementById('squadGroups');
   if (!box) return;
 
-  const mascots = [
-    { name: 'Lion', emoji: '🦁', color: '#f9ca24' },
-    { name: 'Phoenix', emoji: '🐦‍🔥', color: '#ff6b6b' },
-    { name: 'Tiger', emoji: '🐯', color: '#ff9f43' },
-    { name: 'Wolf', emoji: '🐺', color: '#a29bfe' },
-    { name: 'Eagle', emoji: '🦅', color: '#45b7d1' }
+  // 5 small beast avatars for EVERY group
+  const beasts = [
+    { e: '🦁', c: '#f9ca24' },
+    { e: '🐦‍🔥', c: '#ff6b6b' },
+    { e: '🐯', c: '#ff9f43' },
+    { e: '🐺', c: '#a29bfe' },
+    { e: '🦅', c: '#45b7d1' }
   ];
 
-  let html = `<h3 style="margin-top:15px">💰 $${amount} Squad - Choose Your Beast</h3>`;
+  let html = `<h3 style="margin-top:12px; font-size:15px;">💰 $${amount} Squad - 10 Groups</h3>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">`;
 
-  for (let i = 0; i < 5; i++) {
-    let m = mascots[i];
-    let members = Math.floor(Math.random()*4)+2;
+  for (let i = 1; i <= 10; i++) {
+    // Get saved count, or start at 5 (for demo)
+    let saved = localStorage.getItem('squad_' + amount + '_' + i);
+    let members = saved ? parseInt(saved) : 5;
+
+    let avatarHtml = '';
+    beasts.forEach(b => {
+      avatarHtml += `<span style="width:24px; height:24px; border-radius:50%; background:${b.c}; display:inline-flex; align-items:center; justify-content:center; font-size:13px; margin-left:-4px; border:1.5px solid #1a1a2e;">${b.e}</span>`;
+    });
+
     html += `
-      <div style="background:#1a1a2e; padding:14px; border-radius:14px; margin:10px 0; display:flex; align-items:center; gap:12px;">
-        <div style="width:60px; height:60px; border-radius:50%; background:${m.color}; display:flex; align-items:center; justify-content:center; font-size:32px; flex-shrink:0;">${m.emoji}</div>
-        <div style="flex:1;">
-          <b>${m.name} Squad - Group ${i+1}</b><br>
-          <small>${members}/10 members • $${amount} entry</small><br>
-          <small style="color:#888;">🔥 ${members} beasts already in</small>
-        </div>
-        <button onclick="joinSquad('${amount}', ${i+1}, '${m.name}')" style="background:#00d4ff; border:none; padding:10px 16px; border-radius:10px; font-weight:bold;">Join</button>
-      </div>`;
+    <div style="background:#1a1a2e; padding:8px; border-radius:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <b style="font-size:12px;">Group ${i}</b>
+        <span style="font-size:10px; background:#2d2d44; padding:2px 6px; border-radius:10px;">🔒 $${amount} Locked</span>
+      </div>
+      <div style="margin:6px 0 4px 4px;">${avatarHtml}</div>
+      <div style="font-size:11px; color:#aaa;">👥 <span id="count-${amount}-${i}">${members}</span>/10 joined</div>
+      <button onclick="joinSquad('${amount}', ${i})" style="width:100%; margin-top:6px; background:#00d4ff; border:none; padding:6px; border-radius:8px; font-weight:bold; font-size:12px;">Join</button>
+    </div>`;
   }
+
+  html += `</div>`;
   box.innerHTML = html;
   box.scrollIntoView({behavior:'smooth'});
 }
 
-function joinSquad(amount, group, mascot) {
-  alert('You joined $' + amount + ' - ' + (mascot || 'Group ' + group) + ' Squad ✅\nYou are now a ' + (mascot || 'member') + '!');
-      }
+function joinSquad(amount, group) {
+  // 1. Get current count
+  let key = 'squad_' + amount + '_' + group;
+  let current = localStorage.getItem(key) ? parseInt(localStorage.getItem(key)) : 5;
+
+  if (current >= 10) {
+    alert('Group ' + group + ' is FULL! Try another group.');
+    return;
+  }
+
+  // 2. Add user + lock coins (Firebase later will do this)
+  current = current + 1;
+  localStorage.setItem(key, current);
+
+  // 3. Update counter on screen instantly
+  let el = document.getElementById('count-' + amount + '-' + group);
+  if (el) el.innerText = current;
+
+  alert('✅ Joined $' + amount + ' - Group ' + group + '\n🔒 $' + amount + ' coins LOCKED\n👥 Now ' + current + '/10 in group');
+  }
 </script>
 </div>
 <div class="bottom" style="display:flex !important; position:fixed !important; bottom:0 !important; left:0 !important; right:0 !important; height:70px !important; background:#ffffff !important; z-index:99999 !important; border-top:2px solid #000 !important;">
