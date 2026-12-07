@@ -595,8 +595,7 @@ async function openSquad(squadId){
   for(let g=1; g<=10; g++){
     const groupId = 'group_'+g;
     // get members for this group from Firebase
-    const snap = await db.ref('jackpot/'+squadId+'/'+groupId).once('value');
-    const members = snap.val() || {};
+  const members = {};
     let avatarHTML = '';
     ['wolf','lion','eagle','dragon','phoenix'].forEach(av=>{
       const taken = members[av];
