@@ -372,7 +372,6 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 </div>
 
 <div id="squadGroups"></div>
-  <div id="squadGroups"></div>
 </div>
 </div>
 <div id="page-friends" class="page">
@@ -1302,6 +1301,29 @@ if(window.db && window.firebaseTools){
   document.getElementById('quizStatus').innerText = "🎉 Correct! +5 🌸";
 }
 renderAdminPanel();
+function openSquad(amount) {
+  const box = document.getElementById('squadGroups');
+  if (!box) return;
+
+  let html = `<h3 style="margin-top:15px">💰 $${amount} Squad - Choose a Group</h3>`;
+
+  for (let i = 1; i <= 5; i++) {
+    html += `
+      <div style="background:#1a1a2e; padding:12px; border-radius:12px; margin:8px 0; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <b>Group ${i}</b><br>
+          <small>${Math.floor(Math.random()*5)+1}/10 members • $${amount} entry</small>
+        </div>
+        <button onclick="joinSquad('${amount}', ${i})" style="background:#00d4ff; border:none; padding:8px 14px; border-radius:8px; font-weight:bold;">Join</button>
+      </div>`;
+  }
+  box.innerHTML = html;
+  box.scrollIntoView({behavior:'smooth'});
+}
+
+function joinSquad(amount, group) {
+  alert('You joined $' + amount + ' - Group ' + group + ' ✅\nYour daily tasks will now count for Jackpot!');
+  }
 </script>
 </div>
 <div class="bottom" style="display:flex !important; position:fixed !important; bottom:0 !important; left:0 !important; right:0 !important; height:70px !important; background:#ffffff !important; z-index:99999 !important; border-top:2px solid #000 !important;">
