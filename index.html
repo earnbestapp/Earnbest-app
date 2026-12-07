@@ -585,7 +585,8 @@ let joinAds = 10;
 let boostAds = 3;
 let dailyAds = 3;
   const c = document.getElementById('squadGroups');
-showPage('squadGroups');
+document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+document.getElementById('squadGroups').style.display='block';
 let html = '<h2>' + tier + ' Squad</h2>';
 html += '<button onclick="showPage(\'tasks\')">Back</button><br><br>';
   for(let g=1; g<=10; g++){
