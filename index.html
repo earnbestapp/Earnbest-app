@@ -456,6 +456,11 @@ for(let i=0; i<3; i++){
 }
 bal+=a;
 localStorage.setItem('flowers',bal);
+// Save Flowers to Firebase - App Pool
+if(window.db && window.firebaseTools){
+  const userId = localStorage.getItem('user_id') || 'guest_' + (localStorage.getItem('device_id') || 'unknown');
+  window.firebaseTools.setDoc(window.firebaseTools.doc(window.db, 'app_pool', userId), { flowers: bal, lastUpdate: Date.now() }, { merge: true });
+  }
 localStorage.setItem(k,Date.now());
 show();updateTimers();showReward(a);}
 function fmt(m){
@@ -665,6 +670,11 @@ if(pending <= 0){ showCheckinPopup('referralbonus.jpg','No Bonus Yet','Invite mo
 let amount = pending * 50;
 bal += amount;
 localStorage.setItem('flowers', bal);
+// Save Flowers to Firebase - App Pool
+if(window.db && window.firebaseTools){
+  const userId = localStorage.getItem('user_id') || 'guest_' + (localStorage.getItem('device_id') || 'unknown');
+  window.firebaseTools.setDoc(window.firebaseTools.doc(window.db, 'app_pool', userId), { flowers: bal, lastUpdate: Date.now() }, { merge: true });
+}
 localStorage.setItem('ref_claimed_count', count);
 show();
 refreshReferrals();
@@ -720,6 +730,11 @@ document.getElementById('spinResult').innerText='🎡 Earning...';
 setTimeout(()=>{
 bal+=win;
 localStorage.setItem('flowers',bal);
+// Save Flowers to Firebase - App Pool
+if(window.db && window.firebaseTools){
+  const userId = localStorage.getItem('user_id') || 'guest_' + (localStorage.getItem('device_id') || 'unknown');
+  window.firebaseTools.setDoc(window.firebaseTools.doc(window.db, 'app_pool', userId), { flowers: bal, lastUpdate: Date.now() }, { merge: true });
+}
 localStorage.setItem('spinCount',count+1);
 show();updateSpinTimer();
 document.getElementById('spinResult').innerText='🎉 You won '+win+' 🌸! Spins left: '+(19-count)+' / 20';
