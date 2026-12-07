@@ -606,10 +606,7 @@ html += '<button onclick="showPage(\'tasks\')">Back</button><br><br>';
     ];
     avatars.forEach(av=>{
       const members = Math.floor(Math.random()*95)+1;
-      html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:#222;border-radius:12px;margin-bottom:10px;">' +
-'<div style="flex:1;text-align:left;"><b>' + av.emoji + ' ' + av.name + ' — ' + members + '/100</b></div>' +
-      <button onclick="joinAvatar('${tier}','${group}','${av.id}',${joinAds})">Join — Watch ${joinAds} Ads<br><small>🔒 Coins Locked</small>
-      </div>`;
+  html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:#222;border-radius:12px;margin-bottom:10px;"><div style="flex:1;text-align:left;"><b>${av.emoji} ${av.name} — ${members}/100</b></div><button onclick="joinAvatar('${tier}','${group}','${av.id}',${joinAds})" style="flex:1;padding:10px;border-radius:12px;font-weight:bold;">Join — Watch ${joinAds} Ads<br><small>🔒 Coins Locked</small></button></div>`;
     });
     html += `</div>`;
   }
