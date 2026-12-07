@@ -569,6 +569,12 @@ localStorage.setItem('bonusAd',Date.now());
 show();updateBonusAdTimer();
 showReward(2);
 }
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+  let pg = document.getElementById('page-' + name);
+  if(pg) pg.style.display='block';
+  window.scrollTo(0,0);
+  }
 // ===== JACKPOT CONFIG - LOCKED =====
 const JACKPOT = {
   '50':   { dailyAds: 3,  target: 50,   joinAds: 10 },
