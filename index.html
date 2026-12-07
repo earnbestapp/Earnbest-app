@@ -585,10 +585,9 @@ function openSquad(tier){
   const boostAds = {'$50':3,'$100':4,'$500':5,'$1K':6};
   const target = prices[tier];
   const c = document.getElementById('squadGroups');
-  showPage('squadGroups');
-  let html = `<h2 style="text-align:center">${tier} Squad</h2>
-  <button onclick="showPage('tasks')">← Back to Squads</button><br><br>`;
-
+showPage('squadGroups');
+let html = '<h2>' + tier + ' Squad</h2>';
+html += '<button onclick="showPage(\'tasks\')">Back</button><br><br>';
   for(let g=1; g<=10; g++){
     // FAKE DATA - will come from Firebase later
     const pool = (Math.random()*target*0.8).toFixed(2);
