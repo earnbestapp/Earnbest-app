@@ -346,11 +346,32 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
   <p>Join 1 Group. Boost Daily. Win Draw.</p>
 <!-- ADMIN JACKPOT PANEL - ONLY YOU SEE THIS -->
 <div id="adminJackpotPanel"></div>
-  <button onclick="openSquad('50')" style="width:100%;padding:12px;margin:5px;">💰 $50 Squad - 3 Ads Daily</button>
-  <button onclick="openSquad('100')" style="width:100%;padding:12px;margin:5px;">💰 $100 Squad - 6 Ads Daily</button>
-  <button onclick="openSquad('500')" style="width:100%;padding:12px;margin:5px;">💰 $500 Squad - 8 Ads Daily</button>
-  <button onclick="openSquad('1000')" style="width:100%;padding:12px;margin:5px;">💰 $1K Squad - 10 Ads Daily</button>
+<!-- 4 SQUAD SQUARE BUTTONS -->
+<style>
+.squadGrid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:15px 0}
+.squadBtn{background:linear-gradient(135deg,#00c853,#00e676);color:white;border:none;border-radius:16px;padding:25px 10px;font-size:22px;font-weight:900;box-shadow:0 6px 15px rgba(0,200,83,.4);cursor:pointer}
+.squadBtn span{display:block;font-size:13px;font-weight:400;opacity:.9;margin-top:5px}
+.squadBtn:active{transform:scale(.96)}
+.groupLandscape{display:flex;flex-wrap:wrap;gap:15px;margin-top:15px}
+.groupCard{background:#1a1a1a;border:1px solid #333;border-radius:16px;padding:15px;width:100%;max-width:480px}
+.groupCard h3{color:gold;margin:0 0 10px}
+.avatarRow{display:flex;gap:10px;justify-content:space-between}
+.avatarBtn{flex:1;background:#222;border:2px solid #444;border-radius:12px;padding:8px 2px;color:white;cursor:pointer;text-align:center}
+.avatarBtn img{width:50px;height:50px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 5px;border:2px solid gold}
+.avatarBtn b{font-size:11px;display:block}
+.avatarBtn small{font-size:10px;color:#aaa}
+.avatarBtn.taken{opacity:.4;border-color:red}
+.avatarBtn.mine{border-color:#00e676;background:#003d1f}
+</style>
 
+<div class="squadGrid">
+  <button class="squadBtn" onclick="openSquad('50')">$50<span>Jackpot Squad</span></button>
+  <button class="squadBtn" onclick="openSquad('100')">$100<span>Jackpot Squad</span></button>
+  <button class="squadBtn" onclick="openSquad('500')">$500<span>Jackpot Squad</span></button>
+  <button class="squadBtn" onclick="openSquad('1000')">$1000<span>Jackpot Squad</span></button>
+</div>
+
+<div id="squadGroups"></div>
   <div id="squadGroups"></div>
 </div>
 </div>
@@ -559,26 +580,44 @@ const AVATARS = ['wolf','lion','eagle','dragon','phoenix'];
 
 // ===== OPEN SQUAD - COINS HIDDEN + COOLDOWN =====
 async function openSquad(squadId){
-  const box = document.getElementById('squadGroups');
-  box.innerHTML = `<h3>$${squadId} Squad - Pick a Group</h3><p>Coins are HIDDEN until Results!</p>`;
+  const container = document.getElementById('squadGroups');
+  container.innerHTML = `<h2 style="color:white">💰 $${squadId} Squad - Choose Group</h2><p style="color:#aaa">Groups in Landscape • Tap an Avatar to Join</p><button onclick="document.getElementById('squadGroups').innerHTML=''" style="background:#333;color:white;padding:8px 15px;border:none;border-radius:8px">← Back to Squads</button>`;
 
-  // Check if there is a recent result for this squad
-  const resultRef = window.firebaseTools.doc(window.db, "jackpot_results", squadId);
-  const resultSnap = await window.firebaseTools.getDoc(resultRef);
-  let resultData = resultSnap.exists() ? resultSnap.data() : null;
-  let now = Date.now();
-  let revealUntil = resultData ? resultData.revealUntil : 0;
-  let cooldownUntil = resultData ? resultData.cooldownUntil : 0;
-  let showCoins = resultData && now < revealUntil;
-  let isCooldown = resultData && now < cooldownUntil;
+  // Avatar pictures - change these links to your own images if you want
+  const AVATAR_IMGS = {
+    wolf: 'https://cdn-icons-png.flaticon.com/512/616/616408.png',
+    lion: 'https://cdn-icons-png.flaticon.com/512/616/616430.png',
+    eagle: 'https://cdn-icons-png.flaticon.com/512/616/616412.png',
+    dragon: 'https://cdn-icons-png.flaticon.com/512/616/616422.png',
+    phoenix: 'https://cdn-icons-png.flaticon.com/512/616/616408.png'
+  };
 
-  if(resultData){
-    box.innerHTML += `<div style="background:gold;color:black;padding:10px;border-radius:10px">
-      🏆 LAST RESULT: Group ${resultData.groupId} - Winner: ${resultData.winnerAvatar.toUpperCase()}<br>
-      ${showCoins ? 'Coins VISIBLE for 10 mins!' : 'Coins HIDDEN again'}<br>
-      ${isCooldown ? 'Group Locked - Opens in '+Math.ceil((cooldownUntil-now)/60000)+' mins' : 'Group OPEN again!'}
-    </div>`;
+  for(let g=1; g<=10; g++){
+    const groupId = 'group_'+g;
+    // get members for this group from Firebase
+    const snap = await db.ref('jackpot/'+squadId+'/'+groupId).once('value');
+    const members = snap.val() || {};
+    let avatarHTML = '';
+    ['wolf','lion','eagle','dragon','phoenix'].forEach(av=>{
+      const taken = members[av];
+      const isMine = taken && taken.uid === (auth.currentUser && auth.currentUser.uid);
+      avatarHTML += `
+        <button class="avatarBtn ${taken?'taken':''} ${isMine?'mine':''}" onclick="joinAvatar('${squadId}','${groupId}','${av}')">
+          <img src="${AVATAR_IMGS[av]}">
+          <b>${av.toUpperCase()}</b>
+          <small>${taken ? 'TAKEN' : 'FREE'}</small>
+        </button>`;
+    });
+
+    container.innerHTML += `
+      <div class="groupLandscape">
+        <div class="groupCard">
+          <h3>🎯 GROUP ${g} <span style="font-size:12px;color:#aaa">- ${Object.keys(members).length}/5 Joined</span></h3>
+          <div class="avatarRow">${avatarHTML}</div>
+        </div>
+      </div>`;
   }
+}
 
   for(let g=1; g<=10; g++){
     let groupId = 'group_'+g;
