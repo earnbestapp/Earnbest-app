@@ -1372,21 +1372,85 @@ async function openSquad(amount) {
   box.scrollIntoView({behavior:'smooth'});
 }
 
+// ===== AD SETTINGS - 15 SECONDS =====
+const AD_SECONDS = 15; // 15s per ad = $0.03 per ad, $0.30 for 10 ads
+const PAY_PER_SECOND = 0.002;
+
 async function clickAvatar(amount, group, avatarName) {
   let myJoin = localStorage.getItem('userJoined');
   if (myJoin) { alert('🔒 Already locked in: ' + myJoin); return; }
-  let hours = prompt(`Join ${avatarName} in Group ${group} - $${amount}\n\nHow many Watch Hours to boost?`, '2');
-  if (!hours) return;
-  try {
-    await db.collection('squadJoins').add({ amount: Number(amount), group: group, avatar: avatarName, hours: Number(hours), joinedAt: new Date().toISOString() });
-    let ref = db.collection('jackpotAds').doc(amount + '_Group_' + group);
-    let doc = await ref.get();
-    let cur = doc.exists ? (doc.data().generated || 0) : 5;
-    await ref.set({ generated: cur + Number(hours), updatedAt: new Date().toISOString() }, {merge:true});
-  } catch(e) { alert('Firebase error: ' + e.message); return; }
-  localStorage.setItem('userJoined', `${amount}-${group}-${avatarName}`);
-  alert(`✅ You JOINED ${avatarName} in Group ${group}! 🪙 $${amount} LOCKED in Firebase`);
-  openSquad(amount);
+
+  let adCount = 0;
+  let totalEarned = 0;
+
+  let popup = document.createElement('div');
+  popup.id = 'adPopup';
+  popup.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.95); z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center;';
+  document.body.appendChild(popup);
+
+  function showAd() {
+    adCount++;
+    let payThisAd = (AD_SECONDS * PAY_PER_SECOND).toFixed(3);
+    totalEarned += parseFloat(payThisAd);
+    let seconds = AD_SECONDS;
+
+    popup.innerHTML = `
+      <div style="color:#f9ca24; font-size:12px;">JOINING ${avatarName} • Group ${group} • $${amount}</div>
+      <h2 style="color:#fff; margin:10px 0;">📺 Ad ${adCount} / 10</h2>
+      <div style="width:280px; height:180px; background:linear-gradient(135deg,#00d4ff,#7d5fff); border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff;">
+        <div style="font-size:40px;">🎬</div>
+        <div style="font-size:12px; margin-top:5px;">Sponsored Ad • 15s</div>
+        <div style="font-size:12px; color:#00ff88;">+ $${payThisAd} for this ad</div>
+      </div>
+      <div style="color:#fff; font-size:13px; margin:10px 0;">Watch to register... Longer = More Pay</div>
+      <div style="background:#222; width:280px; height:10px; border-radius:10px; overflow:hidden;"><div id="adBar" style="width:0%; height:100%; background:#00ff88;"></div></div>
+      <div id="adTimer" style="color:#fff; margin:10px 0;">Please wait ${seconds}s...</div>
+      <div style="color:#aaa; font-size:11px;">Ad ${adCount} of 10 • Earned so far: $${totalEarned.toFixed(3)}</div>
+      <div style="color:#00ff88; font-size:11px; margin-top:5px;">⏳ AUTO - No button, it will go by itself</div>
+    `;
+    let bar = document.getElementById('adBar');
+    let timerEl = document.getElementById('adTimer');
+    let t = seconds;
+    let iv = setInterval(() => {
+      t--;
+      bar.style.width = ((seconds - t) / seconds * 100) + '%';
+      if (t <= 0) {
+        clearInterval(iv);
+        bar.style.width = '100%';
+        timerEl.innerText = '✅ Ad finished! Loading next...';
+        setTimeout(() => {
+          if (adCount >= 10) finishRegister();
+          else showAd();
+        }, 800);
+      } else {
+        timerEl.innerText = `Please wait ${t}s... +$${payThisAd}`;
+      }
+    }, 1000);
+  }
+
+  async function finishRegister() {
+    popup.innerHTML = `<h2 style="color:#fff;">✅ 10 Ads Done!<br><span style="font-size:14px; color:#00ff88;">Earned $${totalEarned.toFixed(3)} from ads</span><br><span style="font-size:14px;">Auto Registering to Firebase...</span></h2>`;
+    try {
+      await db.collection('squadJoins').add({
+        amount: Number(amount), group: group, avatar: avatarName,
+        adsWatched: 10, adSeconds: 15, adEarnings: totalEarned,
+        joinedAt: new Date().toISOString()
+      });
+      let ref = db.collection('jackpotAds').doc(amount + '_Group_' + group);
+      let doc = await ref.get();
+      let cur = doc.exists ? (doc.data().generated || 0) : 5;
+      await ref.set({ generated: cur + totalEarned, updatedAt: new Date().toISOString() }, {merge:true});
+    } catch(e) { alert('Firebase error: ' + e.message); popup.remove(); return; }
+
+    localStorage.setItem('userJoined', `${amount}-${group}-${avatarName}`);
+    setTimeout(() => {
+      popup.remove();
+      alert(`🎉 AUTO REGISTERED!\n✅ 10 ads watched (15s each)\n💵 You earned $${totalEarned.toFixed(3)} from ads\n✅ JOINED ${avatarName} Group ${group}\n🪙 $${amount} LOCKED in Firebase`);
+      openSquad(amount);
+    }, 1200);
+  }
+
+  showAd();
   }
 </script>
 </div>
