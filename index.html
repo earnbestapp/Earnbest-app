@@ -1305,25 +1305,37 @@ function openSquad(amount) {
   const box = document.getElementById('squadGroups');
   if (!box) return;
 
-  let html = `<h3 style="margin-top:15px">💰 $${amount} Squad - Choose a Group</h3>`;
+  const mascots = [
+    { name: 'Lion', emoji: '🦁', color: '#f9ca24' },
+    { name: 'Phoenix', emoji: '🐦‍🔥', color: '#ff6b6b' },
+    { name: 'Tiger', emoji: '🐯', color: '#ff9f43' },
+    { name: 'Wolf', emoji: '🐺', color: '#a29bfe' },
+    { name: 'Eagle', emoji: '🦅', color: '#45b7d1' }
+  ];
 
-  for (let i = 1; i <= 5; i++) {
+  let html = `<h3 style="margin-top:15px">💰 $${amount} Squad - Choose Your Beast</h3>`;
+
+  for (let i = 0; i < 5; i++) {
+    let m = mascots[i];
+    let members = Math.floor(Math.random()*4)+2;
     html += `
-      <div style="background:#1a1a2e; padding:12px; border-radius:12px; margin:8px 0; display:flex; justify-content:space-between; align-items:center;">
-        <div>
-          <b>Group ${i}</b><br>
-          <small>${Math.floor(Math.random()*5)+1}/10 members • $${amount} entry</small>
+      <div style="background:#1a1a2e; padding:14px; border-radius:14px; margin:10px 0; display:flex; align-items:center; gap:12px;">
+        <div style="width:60px; height:60px; border-radius:50%; background:${m.color}; display:flex; align-items:center; justify-content:center; font-size:32px; flex-shrink:0;">${m.emoji}</div>
+        <div style="flex:1;">
+          <b>${m.name} Squad - Group ${i+1}</b><br>
+          <small>${members}/10 members • $${amount} entry</small><br>
+          <small style="color:#888;">🔥 ${members} beasts already in</small>
         </div>
-        <button onclick="joinSquad('${amount}', ${i})" style="background:#00d4ff; border:none; padding:8px 14px; border-radius:8px; font-weight:bold;">Join</button>
+        <button onclick="joinSquad('${amount}', ${i+1}, '${m.name}')" style="background:#00d4ff; border:none; padding:10px 16px; border-radius:10px; font-weight:bold;">Join</button>
       </div>`;
   }
   box.innerHTML = html;
   box.scrollIntoView({behavior:'smooth'});
 }
 
-function joinSquad(amount, group) {
-  alert('You joined $' + amount + ' - Group ' + group + ' ✅\nYour daily tasks will now count for Jackpot!');
-  }
+function joinSquad(amount, group, mascot) {
+  alert('You joined $' + amount + ' - ' + (mascot || 'Group ' + group) + ' Squad ✅\nYou are now a ' + (mascot || 'member') + '!');
+      }
 </script>
 </div>
 <div class="bottom" style="display:flex !important; position:fixed !important; bottom:0 !important; left:0 !important; right:0 !important; height:70px !important; background:#ffffff !important; z-index:99999 !important; border-top:2px solid #000 !important;">
