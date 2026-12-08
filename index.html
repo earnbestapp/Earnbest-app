@@ -1392,7 +1392,10 @@ async function joinJackpot(tier){
     }, {merge:true});
 
     // 10 ADS on join - replace showAd with your real ad function
-    for(let i=0;i<10;i++){ if(typeof showAd==='function') showAd('jackpot_'+tier); }
+    for(let i=0;i<10;i++){ 
+  await showMonetag(); 
+  await new Promise(r=>setTimeout(r, 500));
+    }
     alert('Welcome to '+tier.toUpperCase()+' Jackpot!');
   }catch(e){ alert('Join Error: '+e.message); console.log(e); }
 }
@@ -1411,7 +1414,7 @@ async function boostJackpot(tier){
     let todayMap = daily[today]||{};
     let boosts = todayMap[uid]||0;
     if(boosts>=JP_MAX_BOOSTS){ alert('50/50 done today! Come tomorrow'); return; }
-    if(typeof showAd==='function') showAd('jackpot_boost_'+tier);
+    await showMonetag();
 
     todayMap[uid]=boosts+1;
     daily[today]=todayMap;
