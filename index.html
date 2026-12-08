@@ -1367,6 +1367,25 @@ function jpUid(){
 }
 function jpDb(){ return window.db; }
 function jpTools(){ return window.firebaseTools; }
+async function showJackpotAd(current, total){
+  // Create countdown overlay like your other ads
+  let overlay = document.createElement('div');
+  overlay.id = 'jp-ad-overlay';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;text-align:center;padding:20px;';
+  overlay.innerHTML = '<h2>📺 Watching Ad '+current+' / '+total+'</h2><p id="jp-ad-timer" style="font-size:48px;font-weight:bold;">15</p><p>Please wait... Do not close</p><p>Reward will be added after countdown</p>';
+  document.body.appendChild(overlay);
+
+  // Show the real Monetag ad underneath / on top
+  try{ await showMonetag(); }catch(e){}
+
+  // 15 sec countdown - NO X button
+  for(let s=15; s>0; s--){
+    let el = document.getElementById('jp-ad-timer');
+    if(el) el.textContent = s;
+    await new Promise(r=>setTimeout(r, 1000));
+  }
+  overlay.remove();
+}
 
 async function joinJackpot(tier){
   try{
@@ -1393,10 +1412,9 @@ async function joinJackpot(tier){
 
     // 10 ADS on join - replace showAd with your real ad function
     for(let i=0;i<10;i++){ 
-  await showMonetag(); 
-  await new Promise(r=>setTimeout(r, 500));
+  await showJackpotAd(i+1, 10); 
     }
-    alert('Welcome to '+tier.toUpperCase()+' Jackpot!');
+    alert('Welcome to '+tier.toUpperCase()+' Jackpot. Goodluck!');
   }catch(e){ alert('Join Error: '+e.message); console.log(e); }
 }
 
@@ -1414,7 +1432,7 @@ async function boostJackpot(tier){
     let todayMap = daily[today]||{};
     let boosts = todayMap[uid]||0;
     if(boosts>=JP_MAX_BOOSTS){ alert('50/50 done today! Come tomorrow'); return; }
-    await showMonetag();
+    await showJackpotAd(1, 1);
 
     todayMap[uid]=boosts+1;
     daily[today]=todayMap;
