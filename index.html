@@ -452,19 +452,42 @@ if(bepInput) bepInput.value=bep;
 let saved=document.getElementById('savedWallet');
 if(saved) saved.innerText='✅ Saved: '+bep;}
 function go(p,el){
+  // 1. Hide ALL pages
   document.querySelectorAll('.page').forEach(pg=>{
     pg.classList.remove('active');
     pg.style.display='none';
   });
+  // 2. Show ONLY the page you tapped
   let pg=document.getElementById('page-'+p);
   if(pg){
     pg.classList.add('active');
     pg.style.display='block';
   }
+  // 3. Hide Jackpot from ALL pages, show ONLY on Tasks
+  let jp=document.getElementById('jackpotSquads');
+  if(jp){
+    if(p==='tasks'){
+      jp.style.display='block';
+    }else{
+      jp.style.display='none';
+    }
+  }
+  // 4. Highlight bottom nav
   document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
   if(el){ el.classList.add('active'); }
-  window.scrollTo(0,0);
+  else{
+    let nv=document.getElementById('nav-'+p);
+    if(nv) nv.classList.add('active');
   }
+  window.scrollTo(0,0);
+}
+
+// 5. On first load, hide Jackpot (because we start on Home)
+document.addEventListener('DOMContentLoaded', function(){
+  let jp=document.getElementById('jackpotSquads');
+  if(jp){ jp.style.display='none'; }
+  go('home', document.getElementById('nav-home'));
+});
 function show(){
 let bw=document.getElementById('balWallet');
 if(bw) bw.innerText=bal+' 🌸';
