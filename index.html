@@ -457,9 +457,12 @@ function go(p,el){
     pg.style.display='none';
   });
   let pg=document.getElementById('page-'+p);
-  if(pg){ pg.classList.add('active'); pg.style.display='block'; }
+  if(pg){
+    pg.classList.add('active');
+    pg.style.display='block';
+  }
   document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
-  if(el) el.classList.add('active');
+  if(el){ el.classList.add('active'); }
   else{
     let nv=document.getElementById('nav-'+p);
     if(nv) nv.classList.add('active');
