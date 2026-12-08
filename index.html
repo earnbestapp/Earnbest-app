@@ -1343,18 +1343,17 @@ async function joinJackpot(tier){
     let data = tierSnap.exists() ? tierSnap.data() : {money:0, membersCount:0, raceCoins:{}, daily:{}};
     if((data.membersCount||0) >= JP_MAX_MEMBERS){ alert('CLOSED - 500/500'); return; }
 
-    await T.setDoc(userRef, {joinedTier:tier, joinedAt:Date.now()});
+    // 10 ADS on join - replace showAd with your real ad function
+    for(let i=0;i<10;i++){ 
+  await showJackpotAd(i+1, 10); 
+    }
+  await T.setDoc(userRef, {joinedTier:tier, joinedAt:Date.now()});
     await T.setDoc(tierRef, {
       money: data.money||0,
       membersCount: (data.membersCount||0)+1,
       raceCoins: {...(data.raceCoins||{}), [uid]:0},
       daily: data.daily||{}
     }, {merge:true});
-
-    // 10 ADS on join - replace showAd with your real ad function
-    for(let i=0;i<10;i++){ 
-  await showJackpotAd(i+1, 10); 
-    }
     alert('Welcome to '+tier.toUpperCase()+' Jackpot. Goodluck!');
     // Force Members to update instantly
 setTimeout(()=>location.reload(), 500);
