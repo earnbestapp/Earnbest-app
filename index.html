@@ -1206,65 +1206,6 @@ const firebaseConfig = {
 if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db = (typeof firebase !== 'undefined') ? firebase.firestore() : window.db;
 
-async function openSquad(amount) {
-  const box = document.getElementById('squadGroups');
-  if (!box) return;
-  box.innerHTML = 'Loading from Firebase...';
-
-  const beasts = [
-    { name:'Lion', img:'https://i.pinimg.com/originals/33/2e/4d/332e4d8f2630beac7d0cc8fabb52d48c.jpg', c:'#f9ca24' },
-    { name:'Phoenix', img:'https://c.genur.art/f410bf1c-6658-4376-b781-398948ac5258', c:'#ff6b6b' },
-    { name:'Tiger', img:'https://i.pinimg.com/originals/35/17/63/351763ffa4a77dd769a899ae2a92f4d3.jpg', c:'#ff9f43' },
-    { name:'Wolf', img:'https://i.pinimg.com/originals/a4/3c/d9/a43cd914c7f79bf4f3c4ed8821528220.jpg', c:'#a29bfe' },
-    { name:'Eagle', img:'https://mewblog.thepolarbear.co.uk/files/thumbnail-5f694380-0d96-49ed-9dbf-6a67577617d5', c:'#45b7d1' }
-  ];
-
-  let myJoin = localStorage.getItem('userJoined');
-  let isLocked = !!myJoin;
-
-  let html = `<h3 style="font-size:15px; margin:10px 0;">💰 $${amount} Jackpot - LIVE from Firebase</h3>`;
-  if (isLocked) html += `<div style="background:#00b894; padding:8px; border-radius:10px; font-size:12px; text-align:center;">🔒 LOCKED IN: <b>${myJoin}</b></div>`;
-
-  for (let g = 1; g <= 10; g++) {
-    let adsGenerated = 5;
-    try {
-      let doc = await db.collection('jackpotAds').doc(amount + '_Group_' + g).get();
-      if (doc.exists) adsGenerated = doc.data().generated || 0;
-    } catch(e) {}
-    if (adsGenerated > amount) adsGenerated = amount;
-    let pct = Math.round(adsGenerated / amount * 100);
-
-    let avatarsHtml = '';
-    beasts.forEach((b, idx) => {
-      let isMine = myJoin === `${amount}-${g}-${b.name}`;
-      let grey = isLocked && !isMine;
-      let coins = 10 + idx * 5;
-      avatarsHtml += `
-      <div style="flex:1; min-width:0; text-align:center; opacity:${grey ? 0.35 : 1};">
-        <img src="${b.img}" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:${isMine ? '3px solid #00d4ff' : '2px solid #fff'}; display:block; margin:0 auto;" onerror="this.src='https://via.placeholder.com/42'">
-        <div style="font-size:9px; white-space:nowrap; margin-top:2px; font-weight:bold;">${b.name}</div>
-        <div style="font-size:9px; color:#f9ca24; white-space:nowrap; height:12px;">🪙 ${coins} Locked</div>
-        ${isMine ? '<div style="font-size:9px; background:#555; color:#fff; padding:4px 0; border-radius:6px; margin-top:2px; height:22px; box-sizing:border-box;">✅ YOU</div>'
-        : `<button onclick="clickAvatar('${amount}', ${g}, '${b.name}')" ${grey ? 'disabled' : ''} style="width:100%; height:22px; font-size:9px; padding:0; border:none; border-radius:6px; font-weight:bold; background:${grey ? '#555' : '#00e676'};">${grey ? 'Locked' : 'Join'}</button>`}
-      </div>`;
-    });
-
-    html += `
-    <div style="background:linear-gradient(90deg,#1a1a2e,#23234a); padding:10px; border-radius:14px; margin:8px 0;">
-      <div style="display:flex; justify-content:space-between; font-size:12px;"><b>Group ${g} • Target $${amount}</b><span>🎯 Jackpot Ads</span></div>
-      <div style="display:flex; gap:4px; justify-content:space-between; margin:8px 0;">${avatarsHtml}</div>
-      <div style="background:#111; height:28px; border-radius:10px; overflow:hidden; position:relative; border:1px solid #444;">
-        <div style="width:${pct}%; height:100%; background:linear-gradient(90deg,#00d4ff,#00ff88);"></div>
-        <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; padding:0 8px; font-size:11px; font-weight:bold; color:#fff; text-shadow:0 1px 2px #000;">
-          <span>💵 $${adsGenerated} / $${amount}</span><span>${pct}%</span>
-        </div>
-      </div>
-    </div>`;
-  }
-  box.innerHTML = html;
-  box.scrollIntoView({behavior:'smooth'});
-}
-
 // ===== AD SETTINGS - 15 SECONDS =====
 const AD_SECONDS = 15; // 15s per ad = $0.03 per ad, $0.30 for 10 ads
 const PAY_PER_SECOND = 0.002;
@@ -1368,23 +1309,23 @@ function jpUid(){
 function jpDb(){ return window.db; }
 function jpTools(){ return window.firebaseTools; }
 async function showJackpotAd(current, total){
-  // Create countdown overlay like your other ads
-  let overlay = document.createElement('div');
-  overlay.id = 'jp-ad-overlay';
-  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;text-align:center;padding:20px;';
-  overlay.innerHTML = '<h2>📺 Watching Ad '+current+' / '+total+'</h2><p id="jp-ad-timer" style="font-size:48px;font-weight:bold;">15</p><p>Please wait... Do not close</p><p>Reward will be added after countdown</p>';
-  document.body.appendChild(overlay);
-
-  // Show the real Monetag ad underneath / on top
+  // 1. Show REAL Monetag ad FIRST - so it's on top
   try{ await showMonetag(); }catch(e){}
 
-  // 15 sec countdown - NO X button
+  // 2. Small countdown bar at BOTTOM - does NOT cover ad
+  let bar = document.createElement('div');
+  bar.id = 'jp-ad-overlay';
+  bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;text-align:center;padding:12px;pointer-events:none;';
+  bar.innerHTML = '<div>📺 Watching Ad '+current+' / '+total+'</div><div id="jp-ad-timer" style="font-size:32px;font-weight:bold;">15</div><div style="font-size:12px;">Please wait... Do not close</div>';
+  document.body.appendChild(bar);
+
+  // 15 sec countdown
   for(let s=15; s>0; s--){
     let el = document.getElementById('jp-ad-timer');
     if(el) el.textContent = s;
     await new Promise(r=>setTimeout(r, 1000));
   }
-  overlay.remove();
+  bar.remove();
 }
 
 async function joinJackpot(tier){
