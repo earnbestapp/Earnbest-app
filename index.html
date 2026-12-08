@@ -1431,13 +1431,9 @@ async function doDraw(tier, data, cfg){
     alert(tier.toUpperCase()+' DRAW DONE! 1st $'+cfg.prizes[0]);
   }catch(e){ alert('Draw Error: '+e.message); }
 }
-document.addEventListener('DOMContentLoaded', ()=>{
-  if(typeof renderJackpotCards === 'function') renderJackpotCards();
-  setTimeout(()=>{ 
-    if(typeof renderJackpotCards === 'function') renderJackpotCards();
-    listenJackpot(); 
-  }, 800);
-});
+// Run immediately, don't wait for DOMContentLoaded
+listenJackpot();
+setTimeout(()=>{ listenJackpot(); }, 1000);
 </script>
 </div>
 <div class="bottom" style="display:flex !important; position:fixed !important; bottom:0 !important; left:0 !important; right:0 !important; height:70px !important; background:#ffffff !important; z-index:99999 !important; border-top:2px solid #000 !important;">
