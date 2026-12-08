@@ -461,32 +461,10 @@ function go(p,el){
     pg.classList.add('active');
     pg.style.display='block';
   }
-  // ONLY Jackpot hides - Quiz is now inside Home, so it hides by itself
-  let jp=document.getElementById('jackpotSquads');
-  if(jp){
-    jp.style.display = (p==='tasks') ? 'block' : 'none';
-  }
   document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
   if(el){ el.classList.add('active'); }
-  else{
-    let nv=document.getElementById('nav-'+p);
-    if(nv) nv.classList.add('active');
-  }
   window.scrollTo(0,0);
-}
-// Hide Jackpot on first load too
-document.addEventListener('DOMContentLoaded', ()=>{
-  let jp=document.getElementById('jackpotSquads');
-  if(jp) jp.style.display='none';
-});
-  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
-  if(el){ el.classList.add('active'); }
-  else{
-    let nv=document.getElementById('nav-'+p);
-    if(nv) nv.classList.add('active');
   }
-  window.scrollTo(0,0);
-}
 function show(){
 let bw=document.getElementById('balWallet');
 if(bw) bw.innerText=bal+' 🌸';
