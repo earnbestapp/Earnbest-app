@@ -461,6 +461,14 @@ function go(p,el){
     pg.classList.add('active');
     pg.style.display='block';
   }
+  // Jackpot + Quiz are OUTSIDE pages, so hide them manually
+  let jp=document.getElementById('jackpotSquads');
+  if(jp){ jp.style.display = (p==='tasks') ? 'block' : 'none'; }
+  let qz=document.getElementById('quizCode');
+  if(qz){
+    let quizCard=qz.closest('.card');
+    if(quizCard){ quizCard.style.display = (p==='tasks') ? 'block' : 'none'; }
+  }
   document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
   if(el){ el.classList.add('active'); }
   else{
