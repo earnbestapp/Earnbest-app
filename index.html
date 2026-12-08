@@ -1309,6 +1309,7 @@ function jpDb(){ return window.db; }
 function jpTools(){ return window.firebaseTools; }
 
 async function joinJackpot(tier){
+  alert('Join clicked: '+tier);
   try{
     let uid = jpUid();
     let db = jpDb(), T = jpTools();
