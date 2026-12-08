@@ -13,7 +13,7 @@ content="cb8cc894dcc15dabaa9436975827577a">
 <title>EarnBestApp</title>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, updateDoc, increment, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, setDoc, updateDoc, deleteDoc, increment, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // --- YOUR FIREBASE (earnbestapp-6af7d) ---
 const firebaseConfig = {
@@ -27,7 +27,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 window.db = db; // makes it usable in your other scripts
-window.firebaseTools = { doc, setDoc, updateDoc, increment, getDoc };
+window.firebaseTools = { doc, setDoc, updateDoc, deleteDoc, increment, getDoc };
 console.log("Firebase Connected ✅");
 </script>
 <style>
@@ -645,7 +645,6 @@ function showPage(name){
   if(pg) pg.style.display='block';
   window.scrollTo(0,0);
   }
-document.addEventListener('DOMContentLoaded', listenJackpot);
 updateBonusAdTimer();setInterval(updateBonusAdTimer, 1000);
 function confirmJoined(){
   // Prevent double-click while ad loads
@@ -1385,8 +1384,8 @@ async function listenJackpot(){
       document.getElementById('money-'+tier)?.textContent = '$'+money.toFixed(2)+' / $'+cfg.target+' - '+pct+'%';
       document.getElementById('members-'+tier)?.textContent = members;
       let st = document.getElementById('status-'+tier);
-      if(members>=JP_MAX_MEMBERS){ st?.textContent='CLOSED'; st.classList.add('closed'); }
-      else{ st.textContent='OPEN'; st?.classList.remove('closed'); }
+      if(members>=JP_MAX_MEMBERS){ st?.textContent='CLOSED'; st?.classList.add('closed'); }
+      else{ st?.textContent='OPEN'; st?.classList.remove('closed'); }
       let uid = jpUid();
       let coins = (d.raceCoins && d.raceCoins[uid])||0;
       document.getElementById('mycoins-'+tier)?.textContent = coins;
