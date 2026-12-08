@@ -1337,7 +1337,10 @@ async function joinJackpot(tier){
     }, {merge:true});
     alert('Welcome to '+tier.toUpperCase()+' Jackpot. Goodluck!');
     // Force Members to update instantly
-setTimeout(()=>location.reload(), 500);
+setTimeout(()=>{ 
+  if(typeof renderJackpotCards === 'function') renderJackpotCards();
+  listenJackpot(); 
+}, 500);
   }catch(e){ alert('Join Error: '+e.message); console.log(e); }
 }
 
