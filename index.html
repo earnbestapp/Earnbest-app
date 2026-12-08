@@ -32,6 +32,24 @@ console.log("Firebase Connected ✅");
 </script>
 <style>
 .page { display: none; }
+.jp-card{border-radius:14px;padding:14px;margin:12px 0;background:#111;color:#fff;border:2px solid #333}
+.jp-card.bronze{border-color:#cd7f32}
+.jp-card.silver{border-color:#c0c0c0}
+.jp-card.gold{border-color:#ffd700}
+.jp-top{display:flex;justify-content:space-between;align-items:center}
+.jp-badge{font-weight:800}
+.jp-status{background:#22c55e;color:#fff;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.jp-status.closed{background:#ef4444}
+.jp-target{font-size:12px;margin:8px 0;opacity:.85}
+.jp-bar{height:14px;background:#333;border-radius:20px;overflow:hidden}
+.jp-fill{height:100%;transition:width .5s}
+.bronze-fill{background:#cd7f32}.silver-fill{background:#c0c0c0}.gold-fill{background:#ffd700}
+.jp-money{font-size:13px;font-weight:700;margin:6px 0}
+.jp-members,.jp-mine{font-size:12px;margin:3px 0}
+.jp-prizes{font-size:12px;margin:8px 0;color:#facc15;font-weight:700}
+.jp-join,.jp-boost{width:100%;padding:11px;border:none;border-radius:10px;font-weight:800;margin-top:6px;cursor:pointer}
+.jp-join{background:#fff;color:#000}.jp-boost{background:#facc15;color:#000}
+.jp-join:disabled,.jp-boost:disabled{opacity:.4}
 .page.active { display: block; }
 #page-home.active { display: block; }
 *{box-sizing:border-box}
@@ -344,37 +362,62 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <button class="green" id="ytClaimBtn" onclick="claimYoutubeReward()" style="display:none">🎁 Claim 15 🌺</button>
 </div>
 </div>
-<div id="jackpotSquads" style="padding:15px;">
-  <h2>🏆 JACKPOT SQUADS</h2>
-  <p>Join 1 Group. Boost Daily. Win Draw.</p>
-<!-- ADMIN JACKPOT PANEL - ONLY YOU SEE THIS -->
-<div id="adminJackpotPanel"></div>
-<!-- 4 SQUAD SQUARE BUTTONS -->
-<style>
-.squadGrid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:15px 0}
-.squadBtn{background:linear-gradient(135deg,#00c853,#00e676);color:white;border:none;border-radius:16px;padding:25px 10px;font-size:22px;font-weight:900;box-shadow:0 6px 15px rgba(0,200,83,.4);cursor:pointer}
-.squadBtn span{display:block;font-size:13px;font-weight:400;opacity:.9;margin-top:5px}
-.squadBtn:active{transform:scale(.96)}
-.groupLandscape{display:flex;flex-wrap:wrap;gap:15px;margin-top:15px}
-.groupCard{background:#1a1a1a;border:1px solid #333;border-radius:16px;padding:15px;width:100%;max-width:480px}
-.groupCard h3{color:gold;margin:0 0 10px}
-.avatarRow{display:flex;gap:10px;justify-content:space-between}
-.avatarBtn{flex:1;background:#222;border:2px solid #444;border-radius:12px;padding:8px 2px;color:white;cursor:pointer;text-align:center}
-.avatarBtn img{width:50px;height:50px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 5px;border:2px solid gold}
-.avatarBtn b{font-size:11px;display:block}
-.avatarBtn small{font-size:10px;color:#aaa}
-.avatarBtn.taken{opacity:.4;border-color:red}
-.avatarBtn.mine{border-color:#00e676;background:#003d1f}
-</style>
+<div id="jackpotSquads">
 
-<div class="squadGrid">
-  <button class="squadBtn" onclick="openSquad('50')">$50<span>Jackpot Squad</span></button>
-  <button class="squadBtn" onclick="openSquad('100')">$100<span>Jackpot Squad</span></button>
-  <button class="squadBtn" onclick="openSquad('500')">$500<span>Jackpot Squad</span></button>
-  <button class="squadBtn" onclick="openSquad('1000')">$1000<span>Jackpot Squad</span></button>
-</div>
+  <h3 style="text-align:center;margin:10px 0">🏆 JACKPOT RACE</h3>
+  <p style="text-align:center;font-size:12px;opacity:.7">Join 1 Jackpot. 50 Boosts / Day = 50 Race Coins. Top 3 Win.</p>
 
-<div id="squadGroups"></div>
+  <!-- BRONZE $100 -->
+  <div class="jp-card bronze" id="jp-bronze">
+    <div class="jp-top">
+      <span class="jp-badge">🥉 BRONZE</span>
+      <span class="jp-status" id="status-bronze">OPEN</span>
+    </div>
+    <div class="jp-target">Target: <b>$100</b> | Prize Pool: <b>$90</b> | Company: $10</div>
+    <div class="jp-bar"><div class="jp-fill bronze-fill" id="bar-bronze" style="width:0%"></div></div>
+    <div class="jp-money" id="money-bronze">$0 / $100 - 0%</div>
+    <div class="jp-members">👥 Members: <span id="members-bronze">0</span> / 500</div>
+    <div class="jp-mine">Your Race Coins: <b id="mycoins-bronze">0</b> | Your Rank: <b id="myrank-bronze">-</b> | Boosts Left Today: <b id="left-bronze">50</b>/50</div>
+    <div class="jp-prizes">1st $50 • 2nd $25 • 3rd $15</div>
+    <button class="jp-join" onclick="joinJackpot('bronze')">Join Bronze Jackpot</button>
+    <button class="jp-boost" onclick="boostJackpot('bronze')" id="boost-bronze">🚀 Boost (+1 Coin)</button>
+    <div class="jp-winners" id="winners-bronze"></div>
+  </div>
+
+  <!-- SILVER $500 -->
+  <div class="jp-card silver" id="jp-silver">
+    <div class="jp-top">
+      <span class="jp-badge">🥈 SILVER</span>
+      <span class="jp-status" id="status-silver">OPEN</span>
+    </div>
+    <div class="jp-target">Target: <b>$500</b> | Prize Pool: <b>$450</b> | Company: $50</div>
+    <div class="jp-bar"><div class="jp-fill silver-fill" id="bar-silver" style="width:0%"></div></div>
+    <div class="jp-money" id="money-silver">$0 / $500 - 0%</div>
+    <div class="jp-members">👥 Members: <span id="members-silver">0</span> / 500</div>
+    <div class="jp-mine">Your Race Coins: <b id="mycoins-silver">0</b> | Your Rank: <b id="myrank-silver">-</b> | Boosts Left Today: <b id="left-silver">50</b>/50</div>
+    <div class="jp-prizes">1st $250 • 2nd $125 • 3rd $75</div>
+    <button class="jp-join" onclick="joinJackpot('silver')">Join Silver Jackpot</button>
+    <button class="jp-boost" onclick="boostJackpot('silver')" id="boost-silver">🚀 Boost (+1 Coin)</button>
+    <div class="jp-winners" id="winners-silver"></div>
+  </div>
+
+  <!-- GOLD $1000 -->
+  <div class="jp-card gold" id="jp-gold">
+    <div class="jp-top">
+      <span class="jp-badge">🥇 GOLD</span>
+      <span class="jp-status" id="status-gold">OPEN</span>
+    </div>
+    <div class="jp-target">Target: <b>$1,000</b> | Prize Pool: <b>$900</b> | Company: $100</div>
+    <div class="jp-bar"><div class="jp-fill gold-fill" id="bar-gold" style="width:0%"></div></div>
+    <div class="jp-money" id="money-gold">$0 / $1,000 - 0%</div>
+    <div class="jp-members">👥 Members: <span id="members-gold">0</span> / 500</div>
+    <div class="jp-mine">Your Race Coins: <b id="mycoins-gold">0</b> | Your Rank: <b id="myrank-gold">-</b> | Boosts Left Today: <b id="left-gold">50</b>/50</div>
+    <div class="jp-prizes">1st $500 • 2nd $250 • 3rd $150</div>
+    <button class="jp-join" onclick="joinJackpot('gold')">Join Gold Jackpot</button>
+    <button class="jp-boost" onclick="boostJackpot('gold')" id="boost-gold">🚀 Boost (+1 Coin)</button>
+    <div class="jp-winners" id="winners-gold"></div>
+  </div>
+
 </div>
 </div>
 <div id="page-friends" class="page">
@@ -603,204 +646,144 @@ function showPage(name){
   if(pg) pg.style.display='block';
   window.scrollTo(0,0);
   }
-// ===== JACKPOT CONFIG - LOCKED =====
-const JACKPOT = {
-  '50':   { dailyAds: 3,  target: 50,   joinAds: 10 },
-  '100':  { dailyAds: 6,  target: 100,  joinAds: 10 },
-  '500':  { dailyAds: 8,  target: 500,  joinAds: 10 },
-  '1000': { dailyAds: 10, target: 1000, joinAds: 10 }
+const JP_CONFIG = {
+  bronze:{target:100, prizes:[50,25,15], company:10},
+  silver:{target:500, prizes:[250,125,75], company:50},
+  gold:{target:1000, prizes:[500,250,150], company:100}
 };
-const AVATARS = ['wolf','lion','eagle','dragon','phoenix'];
+const JP_MAX_MEMBERS = 500;
+const JP_MAX_BOOSTS = 50;
 
-// ===== OPEN SQUAD - COINS HIDDEN + COOLDOWN =====
-function openSquad(tier){
-let target = Number(tier);
-let joinAds = 10;
-let boostAds = 3;
-let dailyAds = 3;
-  const c = document.getElementById('squadGroups');
-document.querySelectorAll('.page').forEach(p=>p.style.display='none');
-document.getElementById('squadGroups').style.display='block';
-let html = '<h2>' + tier + ' Squad</h2>';
-html += '<button onclick="showPage(\'tasks\')">Back</button><br><br>';
-  for(let g=1; g<=10; g++){
-    // FAKE DATA - will come from Firebase later
-    const pool = (Math.random()*target*0.8).toFixed(2);
-    const pct = Math.round(pool/target*100);
-    html += `<div style="border:2px solid #333;border-radius:12px;padding:12px;margin-bottom:14px;background:#111">
-    <b>Group ${g} — Pool: $${pool} / $${target} — [${'█'.repeat(pct/10)}${'░'.repeat(10-pct/10)}] ${pct}%</b><br>
-    <span>Coins: 🔒 LOCKED</span><br><br>`;
+function jpToday(){
+  let d=new Date();
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
+function jpUid(){
+  // Use your existing user id - replace if you have currentUser
+  return (window.currentUser && window.currentUser.uid) || localStorage.getItem('uid') || 'guest_'+(localStorage.getItem('guestId')||(localStorage.setItem('guestId',Date.now()),localStorage.getItem('guestId')));
+}
 
-    const avatars = [
-      {id:'phoenix',emoji:'🔥',name:'Phoenix'},
-      {id:'lion',emoji:'🦁',name:'Lion'},
-      {id:'wolf',emoji:'🐺',name:'Wolf'},
-      {id:'eagle',emoji:'🦅',name:'Eagle'},
-      {id:'dragon',emoji:'🐉',name:'Dragon'},
-    ];
-    avatars.forEach(av=>{
-      const members = Math.floor(Math.random()*95)+1;
-  html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:#222;border-radius:12px;margin-bottom:10px;"><div style="flex:1;text-align:left;"><b>${av.emoji} ${av.name} — ${members}/100</b></div><button onclick="joinAvatar('${tier}','${group}','${av.id}',${joinAds})" style="flex:1;padding:10px;border-radius:12px;font-weight:bold;">Join — Watch ${joinAds} Ads<br><small>🔒 Coins Locked</small></button></div>`;
-    });
-    html += `</div>`;
+// JOIN - locked to 1 jackpot, 10 ads, +1 member
+async function joinJackpot(tier){
+  let uid=jpUid();
+  let userRef=firebase.database().ref('jackpot/users/'+uid);
+  let snap=await userRef.once('value');
+  let data=snap.val();
+  if(data && data.joinedTier){
+    alert('You already joined '+data.joinedTier.toUpperCase()+'! Finish that race first.');
+    return;
   }
-  c.innerHTML = html;
+  let membersSnap=await firebase.database().ref('jackpot/'+tier+'/membersCount').once('value');
+  let count=membersSnap.val()||0;
+  if(count>=JP_MAX_MEMBERS){ alert('This Jackpot is CLOSED - 500/500'); return; }
+
+  // Save join
+  await userRef.set({joinedTier:tier, joinedAt:Date.now()});
+  await firebase.database().ref('jackpot/'+tier+'/members/'+uid).set({joinedAt:Date.now(), name:window.currentUser?.displayName||'User'});
+  await firebase.database().ref('jackpot/'+tier+'/membersCount').transaction(c=>(c||0)+1);
+  await firebase.database().ref('jackpot/'+tier+'/raceCoins/'+uid).set(0);
+
+  // 10 ADS on join - replace showAd() with your real ad function
+  for(let i=0;i<10;i++){
+    if(typeof showAd==='function') showAd('jackpot_'+tier);
+    // Log ad to Firebase - separated as Jackpot Ads
+    firebase.database().ref('jackpot/'+tier+'/ads/'+Date.now()+'_'+uid+'_'+i).set({uid, type:'jackpot_'+tier, at:Date.now()});
+  }
+  alert('Welcome to '+tier.toUpperCase()+' Jackpot! 10 Ads played. Boost 50x today to win!');
+  listenJackpot();
 }
 
-function joinAvatar(tier,group,avatar,adsNeeded){
-  alert(`You are joining ${tier} — Group ${group} — ${avatar}\n\nYou must watch ${adsNeeded} Join Ads first (JACKPOT Zone).\n\nAfter joining, Task Page will show:\n[Boost Today] + [+1 Extra Boost Coin]`);
+// BOOST - 1 coin, 1 boost, adds money to box
+async function boostJackpot(tier){
+  let uid=jpUid();
+  let userSnap=await firebase.database().ref('jackpot/users/'+uid).once('value');
+  let u=userSnap.val();
+  if(!u || u.joinedTier!==tier){ alert('Join '+tier.toUpperCase()+' first!'); return; }
+
+  let today=jpToday();
+  let boostRef=firebase.database().ref('jackpot/'+tier+'/daily/'+today+'/'+uid);
+  let bSnap=await boostRef.once('value');
+  let boosts=bSnap.val()||0;
+  if(boosts>=JP_MAX_BOOSTS){ alert('You reached 50/50 boosts today. Come back tomorrow!'); return; }
+
+  // Your real ad here
+  if(typeof showAd==='function') showAd('jackpot_boost_'+tier);
+
+  await boostRef.set(boosts+1);
+  await firebase.database().ref('jackpot/'+tier+'/raceCoins/'+uid).transaction(c=>(c||0)+1);
+  // Money: each boost adds e.g. $0.10 to box - CHANGE this to your real ad revenue per boost
+  let moneyPerBoost=0.10;
+  await firebase.database().ref('jackpot/'+tier+'/money').transaction(m=>(m||0)+moneyPerBoost);
+  // Log ad
+  firebase.database().ref('jackpot/'+tier+'/ads/'+Date.now()+'_'+uid).set({uid, type:'jackpot_boost_'+tier, at:Date.now()});
 }
-// ===== ADMIN: ANNOUNCE RESULT - YOU RUN THIS =====
-// Example: announceResult('50','group_1','wolf')
-async function announceResult(squadId, groupId, winnerAvatar){
-  const now = Date.now();
-  // 10 mins reveal + 1 hour cooldown
-  await window.firebaseTools.setDoc(window.firebaseTools.doc(window.db, "jackpot_results", squadId), {
-    squadId, groupId, winnerAvatar,
-    announcedAt: now,
-    revealUntil: now + (10 * 60 * 1000), // coins visible 10 mins
-    cooldownUntil: now + (60 * 60 * 1000) // group locked 1 hour
+
+// LIVE LISTENER - bar moves in real time for ALL users
+function listenJackpot(){
+  ['bronze','silver','gold'].forEach(tier=>{
+    let cfg=JP_CONFIG[tier];
+    firebase.database().ref('jackpot/'+tier).on('value', snap=>{
+      let d=snap.val()||{};
+      let money=d.money||0;
+      let members=d.membersCount||0;
+      let pct=Math.min(100, Math.round((money/cfg.target)*100));
+      document.getElementById('bar-'+tier).style.width=pct+'%';
+      document.getElementById('money-'+tier).textContent='$'+money.toFixed(2)+' / $'+cfg.target+' - '+pct+'%';
+      document.getElementById('members-'+tier).textContent=members;
+      let st=document.getElementById('status-'+tier);
+      if(members>=JP_MAX_MEMBERS){ st.textContent='CLOSED'; st.classList.add('closed'); }
+      else{ st.textContent='OPEN'; st.classList.remove('closed'); }
+
+      // My coins + rank + boosts left
+      let uid=jpUid();
+      let coins=(d.raceCoins && d.raceCoins[uid])||0;
+      document.getElementById('mycoins-'+tier).textContent=coins;
+      // Rank
+      if(d.raceCoins){
+        let sorted=Object.entries(d.raceCoins).sort((a,b)=>b[1]-a[1]);
+        let idx=sorted.findIndex(e=>e[0]===uid);
+        document.getElementById('myrank-'+tier).textContent= idx>=0 ? '#'+(idx+1) : '-';
+      }
+      let today=jpToday();
+      let myBoosts=(d.daily && d.daily[today] && d.daily[today][uid])||0;
+      document.getElementById('left-'+tier).textContent=JP_MAX_BOOSTS-myBoosts;
+
+      // Auto Draw Check
+      if(money>=cfg.target && !d.drawn){
+        doDraw(tier, d, cfg);
+      }
+      // Show winners if drawn
+      if(d.winners){
+        document.getElementById('winners-'+tier).innerHTML='<b>🏆 Winners:</b><br>1st: '+d.winners[0].uid+' - $'+d.winners[0].prize+'<br>2nd: '+d.winners[1].uid+' - $'+d.winners[1].prize+'<br>3rd: '+d.winners[2].uid+' - $'+d.winners[2].prize;
+      }
+    });
   });
-  alert('🏆 Result Announced! Coins visible for 10 mins, Group locked for 1 hour!');
-}
-// ===== ADMIN PANEL - CLICK TO ANNOUNCE =====
-function renderAdminPanel(){
-  const box = document.getElementById('adminJackpotPanel');
-  if(!box) return;
-  box.innerHTML = `
-    <div style="background:#111;border:2px solid gold;padding:15px;margin:15px 0;border-radius:12px">
-      <h3 style="color:gold;margin:0">👑 ADMIN - Announce Jackpot Result</h3>
-      <p style="color:#aaa;font-size:13px">Coins show for 10 mins, Group locks for 1 Hour after you click.</p>
-      <label style="color:white">Squad:</label>
-      <select id="adminSquad" style="padding:8px;margin:5px">
-        <option value="50">$50</option>
-        <option value="100">$100</option>
-        <option value="500">$500</option>
-        <option value="1000">$1000</option>
-      </select>
-      <label style="color:white">Group:</label>
-      <select id="adminGroup" style="padding:8px;margin:5px">
-        <option value="group_1">Group 1</option>
-        <option value="group_2">Group 2</option>
-        <option value="group_3">Group 3</option>
-        <option value="group_4">Group 4</option>
-        <option value="group_5">Group 5</option>
-        <option value="group_6">Group 6</option>
-        <option value="group_7">Group 7</option>
-        <option value="group_8">Group 8</option>
-        <option value="group_9">Group 9</option>
-        <option value="group_10">Group 10</option>
-      </select>
-      <label style="color:white">Winner Avatar:</label>
-      <select id="adminWinner" style="padding:8px;margin:5px">
-        <option value="wolf">WOLF</option>
-        <option value="lion">LION</option>
-        <option value="eagle">EAGLE</option>
-        <option value="dragon">DRAGON</option>
-        <option value="phoenix">PHOENIX</option>
-      </select>
-      <br><br>
-      <button onclick="adminAnnounce()" style="background:gold;color:black;padding:12px 20px;border:none;border-radius:8px;font-weight:bold">🏆 ANNOUNCE RESULT</button>
-      <button onclick="adminWipe()" style="background:#333;color:white;padding:12px 20px;border:none;border-radius:8px;margin-left:10px">🧹 WIPE GROUP AFTER DRAW</button>
-      <p id="adminStatus" style="color:lightgreen"></p>
-    </div>`;
 }
 
-async function adminAnnounce(){
-  const squad = document.getElementById('adminSquad').value;
-  const group = document.getElementById('adminGroup').value;
-  const winner = document.getElementById('adminWinner').value;
-  if(!confirm('Announce '+winner.toUpperCase()+' as winner for $'+squad+' '+group+' ?')) return;
-  await announceResult(squad, group, winner);
-  document.getElementById('adminStatus').innerText = '✅ Announced! Coins visible 10 mins, Group locked 1 hour.';
-  openSquad(squad); // refresh view
-}
-
-async function adminWipe(){
-  const squad = document.getElementById('adminSquad').value;
-  const group = document.getElementById('adminGroup').value;
-  if(!confirm('WIPE '+group+' for $'+squad+'? This clears ALL members/coins!')) return;
-  await wipeAfterDraw(squad, group);
-  document.getElementById('adminStatus').innerText = '✅ Group Wiped! Fresh for next round.';
+async function doDraw(tier, data, cfg){
+  let ref=firebase.database().ref('jackpot/'+tier);
+  // Lock to prevent double draw
+  let lock=await ref.child('drawn').transaction(cur=> cur ? undefined : true);
+  if(!lock.committed) return;
+  let coins=data.raceCoins||{};
+  let sorted=Object.entries(coins).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  let winners=sorted.map((e,i)=>({uid:e[0], coins:e[1], prize:cfg.prizes[i]||0}));
+  await ref.child('winners').set(winners);
+  // Pay winners - add to their wallet/balance (adapt to your wallet field)
+  for(let w of winners){
+    await firebase.database().ref('users/'+w.uid+'/balance').transaction(b=>(b||0)+w.prize);
+    await firebase.database().ref('jackpot/users/'+w.uid).remove();
   }
-// ===== JOIN AVATAR - 10 ADS TO JOIN =====
-async function joinAvatar(squadId, groupId, avatar){
-  const myGroup = localStorage.getItem('myJackpotGroup');
-  if(myGroup){ alert('You already joined '+myGroup+'. Finish or get kicked before you join another.'); return; }
-
-  alert('To join '+avatar.toUpperCase()+' you must watch 10 Ads');
-  for(let i=1; i<=10; i++){
-    let ok = await showMonetag();
-    if(!ok){ alert('Ad '+i+' not finished. Try again.'); return; }
-    alert('Ad '+i+'/10 watched ✅');
-  }
-
-  const uid = localStorage.getItem('userId') || 'user_'+Date.now();
-  localStorage.setItem('userId', uid);
-
-  const ref = window.firebaseTools.doc(window.db, "jackpot_squads", squadId, "groups", groupId, "avatars", avatar);
-  const snap = await window.firebaseTools.getDoc(ref);
-  if(snap.exists()){
-    await window.firebaseTools.updateDoc(ref, {
-      members: window.firebaseTools.increment(1),
-            [`members_list.${uid}`]: { joinedAt: Date.now(), lastBoost: Date.now(), misses: 0, squad: squadId, group: groupId, avatar: avatar }
-    });
-  } else {
-    await window.firebaseTools.setDoc(ref, {
-      members: 1, coins: 0, jackpot_purse: 0,
-      members_list: { [uid]: { joinedAt: Date.now(), lastBoost: Date.now(), misses: 0, squad: squadId, group: groupId, avatar: avatar } }
-    });
-  }
-
-  localStorage.setItem('myJackpotGroup', squadId+'_'+groupId+'_'+avatar);
-  localStorage.setItem('myAvatar', avatar);
-  alert('✅ JOINED! '+avatar.toUpperCase()+' in '+groupId+'. Come every day to boost!');
+  // Reset for next race
+  await ref.child('money').set(0);
+  await ref.child('membersCount').set(0);
+  await ref.child('members').remove();
+  await ref.child('raceCoins').remove();
+  await ref.child('daily').remove();
+  alert(tier.toUpperCase()+' DRAW DONE! 1st $'+cfg.prizes[0]+', 2nd $'+cfg.prizes[1]+', 3rd $'+cfg.prizes[2]);
 }
 
-// ===== DAILY GROUP BOOST - Money -> JACKPOT PURSE =====
-async function dailyBoost(squadId, groupId){
-  const my = localStorage.getItem('myJackpotGroup');
-  if(!my || !my.includes(squadId+'_'+groupId)){ alert('Join this group first!'); return; }
-  const avatar = localStorage.getItem('myAvatar');
-  const uid = localStorage.getItem('userId');
-  const adsNeeded = JACKPOT[squadId].dailyAds;
-  alert('Daily Boost: Watch '+adsNeeded+' Ads. Money goes to JACKPOT PURSE');
-  for(let i=1; i<=adsNeeded; i++){
-    let ok = await showMonetag();
-    if(!ok){ alert('Ad not finished'); return; }
-  }
-  const ref = window.firebaseTools.doc(window.db, "jackpot_squads", squadId, "groups", groupId, "avatars", avatar);
-  await window.firebaseTools.updateDoc(ref, {
-    jackpot_purse: window.firebaseTools.increment(1),
-    [`members_list.${uid}.lastBoost`]: Date.now(),
-    [`members_list.${uid}.misses`]: 0
-  });
-  alert('✅ Daily Boost Done! '+adsNeeded+' ads added to JACKPOT PURSE');
-}
-
-// ===== BOOST COINS - Coins Only, Money -> APP PURSE =====
-async function boostCoins(squadId, groupId){
-  const my = localStorage.getItem('myJackpotGroup');
-  if(!my || !my.includes(squadId+'_'+groupId)){ alert('Join this group first!'); return; }
-  const avatar = localStorage.getItem('myAvatar');
-  let ok = await showMonetag();
-  if(!ok) return;
-  const ref = window.firebaseTools.doc(window.db, "jackpot_squads", squadId, "groups", groupId, "avatars", avatar);
-  await window.firebaseTools.updateDoc(ref, { coins: window.firebaseTools.increment(1) });
-  alert('🪙 +1 Coin to '+avatar.toUpperCase()+'! Coins reset after Draw.');
-}
-
-// ===== WIPE AFTER DRAW =====
-async function wipeAfterDraw(squadId, groupId){
-  for(let av of AVATARS){
-    const ref = window.firebaseTools.doc(window.db, "jackpot_squads", squadId, "groups", groupId, "avatars", av);
-    await window.firebaseTools.updateDoc(ref, { coins: 0, jackpot_purse: 0, members: 0, members_list: {} });
-  }
-  localStorage.removeItem('myJackpotGroup');
-  localStorage.removeItem('myAvatar');
-  alert('WIPED! Group fresh for next round.');
-}
-
+document.addEventListener('DOMContentLoaded', listenJackpot);
 updateBonusAdTimer();setInterval(updateBonusAdTimer, 1000);
 function confirmJoined(){
   // Prevent double-click while ad loads
