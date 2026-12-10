@@ -1203,6 +1203,7 @@ const firebaseConfig = {
 };
 if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db = (typeof firebase !== 'undefined') ? firebase.firestore() : window.db;
+window.db = db;
 
 // ===== AD SETTINGS - 15 SECONDS =====
 const AD_SECONDS = 15; // 15s per ad = $0.03 per ad, $0.30 for 10 ads
