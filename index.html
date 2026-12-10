@@ -1306,43 +1306,7 @@ function jpUid(){
 }
 function jpDb(){ return window.db; }
 function jpTools(){ return window.firebaseTools; }
-
-async function joinJackpot(tier){
-  alert('Join clicked: '+tier);
-  try{
-    let uid = jpUid();
-    let db = jpDb(), T = jpTools();
-    let userRef = T.doc(db, 'jackpot_users', uid);
-    let userSnap = await T.getDoc(userRef);
-    if(userSnap.exists() && userSnap.data().joinedTier){
-      alert('You already joined '+userSnap.data().joinedTier.toUpperCase());
-      return;
-    }
-    let tierRef = T.doc(db, 'jackpot', tier);
-    let tierSnap = await T.getDoc(tierRef);
-    let data = tierSnap.exists() ? tierSnap.data() : {money:0, membersCount:0, raceCoins:{}, daily:{}};
-    if((data.membersCount||0) >= JP_MAX_MEMBERS){ alert('CLOSED - 500/500'); return; }
-
-    // 10 ADS on join - replace showAd with your real ad function
-    for(let i=0;i<10;i++){
-  await showMonetag();
-  await new Promise(r=>setTimeout(r, 500));
-    }
-  await T.setDoc(userRef, {joinedTier:tier, joinedAt:Date.now()});
-    await T.setDoc(tierRef, {
-      money: data.money||0,
-      membersCount: (data.membersCount||0)+1,
-      raceCoins: {...(data.raceCoins||{}), [uid]:0},
-      daily: data.daily||{}
-    }, {merge:true});
-    alert('Welcome to '+tier.toUpperCase()+' Jackpot. Goodluck!');
-    // Force Members to update instantly
-setTimeout(()=>{ 
-  if(typeof renderJackpotCards === 'function') renderJackpotCards();
-  listenJackpot(); 
-}, 500);
-  }catch(e){ alert('Join Error: '+e.message); console.log(e); }
-}
+  
 window.joinJackpot = joinJackpot;
 async function boostJackpot(tier){
   try{
@@ -1451,7 +1415,42 @@ setTimeout(()=>{ listenJackpot(); }, 1000);
 </div>
 </div>
 <script>
-window.joinJackpot = function(tier){ alert('Join clicked NEW: ' + tier); };
+async function joinJackpot(tier){
+  alert('Join clicked: '+tier);
+  try{
+    let uid = jpUid();
+    let db = jpDb(), T = jpTools();
+    let userRef = T.doc(db, 'jackpot_users', uid);
+    let userSnap = await T.getDoc(userRef);
+    if(userSnap.exists() && userSnap.data().joinedTier){
+      alert('You already joined '+userSnap.data().joinedTier.toUpperCase());
+      return;
+    }
+    let tierRef = T.doc(db, 'jackpot', tier);
+    let tierSnap = await T.getDoc(tierRef);
+    let data = tierSnap.exists() ? tierSnap.data() : {money:0, membersCount:0, raceCoins:{}, daily:{}};
+    if((data.membersCount||0) >= JP_MAX_MEMBERS){ alert('CLOSED - 500/500'); return; }
+
+    // 10 ADS on join - replace showAd with your real ad function
+    for(let i=0;i<10;i++){
+  await showMonetag();
+  await new Promise(r=>setTimeout(r, 500));
+    }
+  await T.setDoc(userRef, {joinedTier:tier, joinedAt:Date.now()});
+    await T.setDoc(tierRef, {
+      money: data.money||0,
+      membersCount: (data.membersCount||0)+1,
+      raceCoins: {...(data.raceCoins||{}), [uid]:0},
+      daily: data.daily||{}
+    }, {merge:true});
+    alert('Welcome to '+tier.toUpperCase()+' Jackpot. Goodluck!');
+    // Force Members to update instantly
+setTimeout(()=>{ 
+  if(typeof renderJackpotCards === 'function') renderJackpotCards();
+  listenJackpot(); 
+}, 500);
+  }catch(e){ alert('Join Error: '+e.message); console.log(e); }
+}
 </script>
 </body>
 </html>
