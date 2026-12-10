@@ -1259,10 +1259,9 @@ function jpDb(){
 function jpDefault(){ return {money:0, members:{}, membersCount:0, raceCoins:{}, boosts:{}}; }
 
 function jpLocalLoad(tier){
-  try{ var s = localStorage.getItem('jackpot_'+jpKey(tier)); if(s) return JSON.parse(s); }catch(e){}
   return jpDefault();
 }
-function jpLocalSave(tier, data){ try{ localStorage.setItem('jackpot_'+jpKey(tier), JSON.stringify(data)); }catch(e){} }
+function jpLocalSave(tier, data){ return; }
 
 // --- Monetag ---
 function jpShowAd(){
