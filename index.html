@@ -1278,8 +1278,7 @@ function joinJackpot(tier){
   var cfg = JP_TIERS[tier]; if(!cfg) return;
   var col = jpDb();
   if(!col){
-    alert('Firebase not connected - using local mode');
-    jpJoinLocal(tier);
+    alert('Firebase not connected - Please check internet');
     return;
   }
   var count = 0;
@@ -1408,6 +1407,5 @@ function listenJackpot(){
 }
 listenJackpot();
 </script>
-<button onclick="localStorage.clear();location.reload()" style="position:fixed;bottom:10px;right:10px;z-index:9999;background:red;color:white;border:none;padding:10px;border-radius:10px;">RESET TEST</button>
 </body>
 </html>
