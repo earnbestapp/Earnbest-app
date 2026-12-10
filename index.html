@@ -1348,11 +1348,188 @@ async function doDraw(tier, data, cfg){
 <button onclick="document.getElementById('checkinPopup').style.display='none'" style="background:#22c55e;color:white;border:none;padding:10px 30px;border-radius:20px;font-weight:bold;font-size:15px">OK 🎉</button>
 </div>
 </div>
-<script>alert('SEPARATE WORKS');</script>
 <script>
-alert('BOTTOM LOADED');
-function joinJackpot(tier){ alert('Join clicked: ' + tier); }
+<script>
+var JP_TIERS = {
+  bronze: {name:'Bronze', entry:1, target:20, prize:15},
+  silver: {name:'Silver', entry:5, target:100, prize:75},
+  gold: {name:'Gold', entry:20, target:400, prize:300}
+};
+var JP_MAX_MEMBERS = 20;
+var JP_MAX_BOOSTS = 3;
+
+function jpUid(){
+  try{
+    if(window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.user) return 'tg_'+Telegram.WebApp.initDataUnsafe.user.id;
+  }catch(e){}
+  var u = localStorage.getItem('jp_uid');
+  if(!u){ u = 'web_'+Math.random().toString(36).slice(2,9); localStorage.setItem('jp_uid', u); }
+  return u;
+}
+function jpToday(){
+  var d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function jpKey(tier){ return jpToday()+'_'+tier; }
+function jpDb(){
+  try{ if(window.db && window.db.collection) return window.db.collection('jackpot'); }catch(e){}
+  return null;
+}
+function jpDefault(){ return {money:0, members:{}, membersCount:0, raceCoins:{}, boosts:{}}; }
+
+function jpLocalLoad(tier){
+  try{ var s = localStorage.getItem('jackpot_'+jpKey(tier)); if(s) return JSON.parse(s); }catch(e){}
+  return jpDefault();
+}
+function jpLocalSave(tier, data){ try{ localStorage.setItem('jackpot_'+jpKey(tier), JSON.stringify(data)); }catch(e){} }
+
+// --- Monetag ---
+function jpShowAd(){
+  try{
+    if(typeof showMonetag === 'function') return showMonetag();
+    if(typeof window.showMonetag === 'function') return window.showMonetag();
+    if(typeof window.showRewardedAd === 'function') return window.showRewardedAd();
+  }catch(e){}
+  return Promise.resolve();
+}
+
+function joinJackpot(tier){
+  var cfg = JP_TIERS[tier]; if(!cfg) return;
+  var col = jpDb();
+  if(!col){
+    alert('Firebase not connected - using local mode');
+    jpJoinLocal(tier);
+    return;
+  }
+  var count = 0;
+  alert('Watch 10 ads to join ' + cfg.name + '...');
+  function showNext(){
+    count++;
+    alert('Ad ' + count + ' / 10 - Watch to continue');
+    jpShowAd().then(function(){
+      if(count < 10){ showNext(); }
+      else { jpJoinFirebase(tier); }
+    }).catch(function(){
+      if(count < 10){ showNext(); }
+      else { jpJoinFirebase(tier); }
+    });
+  }
+  showNext();
+}
+
+function jpJoinLocal(tier){
+  var cfg = JP_TIERS[tier];
+  var data = jpLocalLoad(tier);
+  var uid = jpUid();
+  if(data.members[uid]){ alert('You already joined ' + cfg.name + '!'); return; }
+  if(Object.keys(data.members).length >= JP_MAX_MEMBERS){ alert('This race is full!'); return; }
+  data.members[uid] = true;
+  data.membersCount = Object.keys(data.members).length;
+  data.money = (data.money || 0) + cfg.entry;
+  data.raceCoins[uid] = 0;
+  data.boosts[uid] = 0;
+  jpLocalSave(tier, data);
+  alert('Joined ' + cfg.name + ' Race! Good luck!');
+  listenJackpot();
+}
+
+function jpJoinFirebase(tier){
+  var cfg = JP_TIERS[tier];
+  var col = jpDb();
+  var uid = jpUid();
+  var ref = col.doc(jpKey(tier));
+  ref.get().then(function(doc){
+    var data = doc.exists ? doc.data() : jpDefault();
+    if(data.members && data.members[uid]){ alert('You already joined ' + cfg.name + '!'); return; }
+    var count = data.membersCount || Object.keys(data.members || {}).length;
+    if(count >= JP_MAX_MEMBERS){ alert('This race is full!'); return; }
+    var update = {};
+    update['members.' + uid] = true;
+    update['membersCount'] = count + 1;
+    update['money'] = (data.money || 0) + cfg.entry;
+    update['raceCoins.' + uid] = 0;
+    update['boosts.' + uid] = 0;
+    return ref.set(update, {merge:true});
+  }).then(function(){
+    alert('Joined ' + cfg.name + ' Race! Good luck!');
+    listenJackpot();
+  }).catch(function(err){
+    alert('Join failed, trying local: ' + err.message);
+    jpJoinLocal(tier);
+  });
+}
+
+function boostJackpot(tier){
+  var col = jpDb();
+  var uid = jpUid();
+  alert('Watch ad to Boost...');
+  jpShowAd().then(function(){
+    if(!col){ jpBoostLocal(tier); return; }
+    var ref = col.doc(jpKey(tier));
+    ref.get().then(function(doc){
+      var data = doc.exists ? doc.data() : jpDefault();
+      if(!data.members || !data.members[uid]){ alert('Join first!'); return; }
+      var myBoosts = (data.boosts && data.boosts[uid]) || 0;
+      var update = {};
+      update['boosts.' + uid] = myBoosts + 1;
+      update['raceCoins.' + uid] = ((data.raceCoins && data.raceCoins[uid]) || 0) + 10;
+      return ref.set(update, {merge:true});
+    }).then(function(){ listenJackpot(); });
+  });
+}
+
+function jpBoostLocal(tier){
+  var data = jpLocalLoad(tier);
+  var uid = jpUid();
+  if(!data.members[uid]){ alert('Join first!'); return; }
+  var myBoosts = data.boosts[uid] || 0;
+  data.boosts[uid] = myBoosts + 1;
+  data.raceCoins[uid] = (data.raceCoins[uid] || 0) + 10;
+  jpLocalSave(tier, data);
+  listenJackpot();
+}
+
+function jpRender(tier, data){
+  var cfg = JP_TIERS[tier];
+  var money = data.money || 0;
+  var members = data.membersCount || Object.keys(data.members || {}).length;
+  var moneyEl = document.getElementById('money-'+tier);
+  if(moneyEl) moneyEl.textContent = '$' + money.toFixed(2) + ' / $' + cfg.target;
+  var membersEl = document.getElementById('members-'+tier);
+  if(membersEl) membersEl.textContent = members;
+  var st = document.getElementById('status-'+tier);
+  if(st){
+    if(members >= JP_MAX_MEMBERS){ st.textContent = 'CLOSED'; st.classList.add('closed'); }
+    else { st.textContent = 'OPEN'; st.classList.remove('closed'); }
+  }
+  var uid = jpUid();
+  var coins = (data.raceCoins && data.raceCoins[uid]) || 0;
+  var myEl = document.getElementById('mycoins-'+tier);
+  if(myEl) myEl.textContent = coins;
+  var leftEl = document.getElementById('left-'+tier);
+  if(leftEl) leftEl.textContent = '∞ Unlimited';
+  var joinBtn = document.getElementById('joinBtn-'+tier);
+  if(joinBtn) joinBtn.disabled = !!(data.members && data.members[uid]);
+}
+
+function listenJackpot(){
+  var col = jpDb();
+  Object.keys(JP_TIERS).forEach(function(tier){
+    if(col){
+      col.doc(jpKey(tier)).onSnapshot(function(doc){
+        var data = doc.exists ? doc.data() : jpDefault();
+        jpRender(tier, data);
+      }, function(){
+        jpRender(tier, jpLocalLoad(tier));
+      });
+    } else {
+      jpRender(tier, jpLocalLoad(tier));
+    }
+  });
+}
 window.joinJackpot = joinJackpot;
+window.boostJackpot = boostJackpot;
+listenJackpot();
 </script>
 </body>
 </html>
