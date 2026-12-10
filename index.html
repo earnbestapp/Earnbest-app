@@ -11,23 +11,20 @@ content="cb8cc894dcc15dabaa9436975827577a">
 <script src="https://libtl.com/sdk.js" data-zone="12404146" data-sdk="show_12404146"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <title>EarnBestApp</title>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, updateDoc, deleteDoc, increment, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-// --- YOUR FIREBASE (earnbestapp-6af7d) ---
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
 const firebaseConfig = {
-  apiKey: "AIzaSyAT2yyN4Q9xdp45SXGks9_OmPkSk5nQ0rE",
+  apiKey: "AIzaSyAT2yyN4Q9xdp45SXGks9_0mPkSk5nQ0rE",
   authDomain: "earnbestapp-6af7d.firebaseapp.com",
   projectId: "earnbestapp-6af7d",
   storageBucket: "earnbestapp-6af7d.firebasestorage.app",
   messagingSenderId: "495301548136",
-  appId: "1:495301548136:web:7dee4a884a80cf968d03dd"
+  appId: "1:495301548136:web:7dee4a884a0cf968d03dd"
 };
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-window.db = db; // makes it usable in your other scripts
-window.firebaseTools = { doc, setDoc, updateDoc, deleteDoc, increment, getDoc };
+const app = firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+window.db = db;
 console.log("Firebase Connected ✅");
 </script>
 <style>
