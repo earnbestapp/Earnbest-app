@@ -363,53 +363,50 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
   <h3 style="text-align:center;margin:10px 0">🏆 JACKPOT RACE 🏃‍♂️🏃‍♀️🏃</h3>
   <p style="text-align:center;font-size:12px;opacity:.7">Join 1 Jackpot. 50 Boosts / Day = 50 Race Coins. Top 3 Win.</p>
 
-  <!-- BRONZE $100 -->
+  <!-- BRONZE $5 -->
   <div class="jp-card bronze" id="jp-bronze">
     <div class="jp-top">
       <span class="jp-badge">🥉 BRONZE</span>
       <span class="jp-status" id="status-bronze">OPEN</span>
     </div>
-    <div class="jp-target">Target: <b>$100</b> | Prize Pool: <b>$90</b> | Company: $10</div>
     <div class="jp-bar"><div class="jp-fill bronze-fill" id="bar-bronze" style="width:0%"></div></div>
     <div class="jp-money" id="money-bronze">$0 / $100 - 0%</div>
     <div class="jp-members">👥 Members: <span id="members-bronze">0</span> / 500</div>
     <div class="jp-mine">Your Race Coins: <b id="mycoins-bronze">0</b> | Your Rank: <b id="myrank-bronze">-</b> | Boosts Left Today: <b id="left-bronze">50</b>/50</div>
     <div class="jp-prizes">1st $50 • 2nd $25 • 3rd $15</div>
-    <button class="jp-join" onclick="joinJackpot('bronze')">Join Bronze Jackpot</button>
+    <button class="jp-join" id="jpJoinBtn-bronze" onclick="joinJackpot('bronze')">Join</button>
     <button class="jp-boost" onclick="boostJackpot('bronze')" id="boost-bronze">🚀 Boost (+1 Coin)</button>
     <div class="jp-winners" id="winners-bronze"></div>
   </div>
 
-  <!-- SILVER $500 -->
+  <!-- SILVER $30 -->
   <div class="jp-card silver" id="jp-silver">
     <div class="jp-top">
       <span class="jp-badge">🥈 SILVER</span>
       <span class="jp-status" id="status-silver">OPEN</span>
     </div>
-    <div class="jp-target">Target: <b>$500</b> | Prize Pool: <b>$450</b> | Company: $50</div>
     <div class="jp-bar"><div class="jp-fill silver-fill" id="bar-silver" style="width:0%"></div></div>
     <div class="jp-money" id="money-silver">$0 / $500 - 0%</div>
     <div class="jp-members">👥 Members: <span id="members-silver">0</span> / 500</div>
     <div class="jp-mine">Your Race Coins: <b id="mycoins-silver">0</b> | Your Rank: <b id="myrank-silver">-</b> | Boosts Left Today: <b id="left-silver">50</b>/50</div>
     <div class="jp-prizes">1st $250 • 2nd $125 • 3rd $75</div>
-    <button class="jp-join" onclick="joinJackpot('silver')">Join Silver Jackpot</button>
+    <button class="jp-join" id="jpJoinBtn-silver" onclick="joinJackpot('silver')">Join</button>
     <button class="jp-boost" onclick="boostJackpot('silver')" id="boost-silver">🚀 Boost (+1 Coin)</button>
     <div class="jp-winners" id="winners-silver"></div>
   </div>
 
-  <!-- GOLD $1000 -->
+  <!-- GOLD $50 -->
   <div class="jp-card gold" id="jp-gold">
     <div class="jp-top">
       <span class="jp-badge">🥇 GOLD</span>
       <span class="jp-status" id="status-gold">OPEN</span>
     </div>
-    <div class="jp-target">Target: <b>$1,000</b> | Prize Pool: <b>$900</b> | Company: $100</div>
     <div class="jp-bar"><div class="jp-fill gold-fill" id="bar-gold" style="width:0%"></div></div>
     <div class="jp-money" id="money-gold">$0 / $1,000 - 0%</div>
     <div class="jp-members">👥 Members: <span id="members-gold">0</span> / 500</div>
     <div class="jp-mine">Your Race Coins: <b id="mycoins-gold">0</b> | Your Rank: <b id="myrank-gold">-</b> | Boosts Left Today: <b id="left-gold">50</b>/50</div>
     <div class="jp-prizes">1st $500 • 2nd $250 • 3rd $150</div>
-    <button class="jp-join" onclick="joinJackpot('gold')">Join Gold Jackpot</button>
+    <button class="jp-join" id="jpJoinBtn-gold" onclick="joinJackpot('gold')">Join</button>
     <button class="jp-boost" onclick="boostJackpot('gold')" id="boost-gold">🚀 Boost (+1 Coin)</button>
     <div class="jp-winners" id="winners-gold"></div>
   </div>
@@ -1274,7 +1271,17 @@ function jpShowAd(){
   return Promise.resolve();
 }
 
-function joinJackpot(tier){
+  function joinJackpot(tier){
+  tier = tier || jpTier || 'bronze';
+  var uid = jpUid();
+  if(jpData && jpData.members && jpData.members[uid]){
+    alert('You already joined ' + tier + '!');
+    return;
+  }
+  if(jpJoined){
+    alert('You already joined ' + tier + '!');
+    return;
+  }
   var cfg = JP_TIERS[tier]; if(!cfg) return;
   var col = jpDb();
   if(!col){
@@ -1341,6 +1348,7 @@ function jpJoinFirebase(tier){
 }
 
 function boostJackpot(tier){
+  tier = tier || jpTier || 'bronze';
   var col = jpDb();
   var uid = jpUid();
   alert('Watch ad to Boost...');
@@ -1389,8 +1397,15 @@ function jpRender(tier, data){
   if(myEl) myEl.textContent = coins;
   var leftEl = document.getElementById('left-'+tier);
   if(leftEl) leftEl.textContent = '∞ Unlimited';
-  var joinBtn = document.getElementById('joinBtn-'+tier);
-  if(joinBtn) joinBtn.disabled = !!(data.members && data.members[uid]);
+  var joinBtn = document.getElementById('jpJoinBtn');
+if(joinBtn){
+  var isJoined = !!(data.members && data.members[uid]);
+  joinBtn.disabled = isJoined;
+  if(isJoined){
+    joinBtn.innerText = '✅ Joined';
+  } else {
+    joinBtn.innerText = 'Join ' + cfg.name;
+  }
 }
 
 function listenJackpot(){
