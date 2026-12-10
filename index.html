@@ -1319,7 +1319,10 @@ function jpJoinFirebase(tier){
   var ref = col.doc(jpKey(tier));
   ref.get().then(function(doc){
     var data = doc.exists ? doc.data() : jpDefault();
-    if(data.members && data.members[uid]){ alert('You already joined ' + cfg.name + '!'); return; }
+    if(data.members && data.members[uid]){
+  alert('You already joined ' + cfg.name + '!');
+  return;
+    }
     var count = data.membersCount || Object.keys(data.members || {}).length;
     var update = {};
     update['members.' + uid] = true;
@@ -1330,6 +1333,7 @@ function jpJoinFirebase(tier){
     return ref.set(update, {merge:true});
   }).then(function(){
     alert('Joined ' + cfg.name + ' Race! Good luck!');
+    jpJoined = true;
     listenJackpot();
   }).catch(function(err){
     alert('Join failed - please check internet and try again');
@@ -1341,7 +1345,7 @@ function boostJackpot(tier){
   var uid = jpUid();
   alert('Watch ad to Boost...');
   jpShowAd().then(function(){
-    if(!col){ jpBoostLocal(tier); return; }
+    if(!col){ alert('Boost failed - check internet'); return; }
     var ref = col.doc(jpKey(tier));
     ref.get().then(function(doc){
       var data = doc.exists ? doc.data() : jpDefault();
