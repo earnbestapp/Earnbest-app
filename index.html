@@ -1424,25 +1424,31 @@ async function listenJackpot(){
       let pct = Math.min(100, Math.round((members/JP_MAX_MEMBERS)*100));
       let bar = document.getElementById('bar-'+tier);
       if(bar) bar.style.width = pct+'%';
-      document.getElementById('money-'+tier)?.textContent = '$'+money.toFixed(2)+' / $'+cfg.target+' - '+pct+'%';
-      document.getElementById('members-'+tier)?.textContent = members;
-      let st = document.getElementById('status-'+tier);
-      if(members>=JP_MAX_MEMBERS){ st?.textContent='CLOSED'; st?.classList.add('closed'); }
-      else{ st?.textContent='OPEN'; st?.classList.remove('closed'); }
-      let uid = jpUid();
-      let coins = (d.raceCoins && d.raceCoins[uid])||0;
-      document.getElementById('mycoins-'+tier)?.textContent = coins;
+      let moneyEl = document.getElementById('money-'+tier);
+if(moneyEl) moneyEl.textContent = '$'+money.toFixed(2)+' / $'+cfg.target;
+let membersEl = document.getElementById('members-'+tier);
+if(membersEl) membersEl.textContent = members;
+let st = document.getElementById('status-'+tier);
+if(members>=JP_MAX_MEMBERS){ if(st){ st.textContent='CLOSED'; st.classList.add('closed'); } }
+else{ if(st){ st.textContent='OPEN'; st.classList.remove('closed'); } }
+let uid = jpUid();
+let coins = (d.raceCoins && d.raceCoins[uid])||0;
+let myEl = document.getElementById('mycoins-'+tier);
+if(myEl) myEl.textContent = coins;
       if(d.raceCoins){
         let sorted = Object.entries(d.raceCoins).sort((a,b)=>b[1]-a[1]);
         let idx = sorted.findIndex(e=>e[0]===uid);
-        document.getElementById('myrank-'+tier)?.textContent = idx>=0 ? '#'+(idx+1) : '-';
+        let rankEl = document.getElementById('myrank-'+tier);
+if(rankEl) rankEl.textContent = idx>=0 ? '#'+(idx+1) : '-';
       }
       let today = jpToday();
       let myBoosts = (d.daily && d.daily[today] && d.daily[today][uid])||0;
-      document.getElementById('left-'+tier)?.textContent = JP_MAX_BOOSTS - myBoosts;
+      let leftEl = document.getElementById('left-'+tier);
+if(leftEl) leftEl.textContent = JP_MAX_BOOSTS - myBoosts;
       if(money>=cfg.target && !d.drawn){ doDraw(tier, d, cfg); }
       if(d.winners){
-        document.getElementById('winners-'+tier)?.innerHTML = '<b>🏆 Winners:</b><br>1st: '+d.winners[0].uid+' - $'+d.winners[0].prize+'<br>2nd: '+d.winners[1].uid+' - $'+d.winners[1].prize+'<br>3rd: '+d.winners[2].uid+' - $'+d.winners[2].prize;
+        let winEl = document.getElementById('winners-'+tier);
+if(winEl) winEl.innerHTML = '<b>🏆 Winners:</b><br>1st ...
       }
     }catch(e){ console.log('Listen error '+tier, e.message); }
   }
