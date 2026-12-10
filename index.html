@@ -1241,10 +1241,11 @@ var JP_MAX_BOOSTS = 3;
 
 function jpUid(){
   try{
-    if(window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.user) return 'tg_'+Telegram.WebApp.initDataUnsafe.user.id;
+    var tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.user;
+    if(tg && tg.id) return 'tg_' + tg.id;
   }catch(e){}
   var u = localStorage.getItem('jp_uid');
-  if(!u){ u = 'web_'+Math.random().toString(36).slice(2,9); localStorage.setItem('jp_uid', u); }
+  if(!u){ u = 'web_' + Math.random().toString(36).slice(2,9); localStorage.setItem('jp_uid', u); }
   return u;
 }
 function jpToday(){
