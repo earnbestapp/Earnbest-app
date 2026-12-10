@@ -1297,16 +1297,7 @@ function jpToday(){
   let d=new Date();
   return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 }
-function jpUid(){
-  let saved = localStorage.getItem('uid') || localStorage.getItem('guestId');
-  if(saved) return saved;
-  let g = 'guest_'+Date.now();
-  localStorage.setItem('guestId', g);
-  return g;
-}
-function jpDb(){ return window.db; }
-function jpTools(){ return window.firebaseTools; }
-  
+
 window.joinJackpot = joinJackpot;
 async function boostJackpot(tier){
   try{
@@ -1415,6 +1406,16 @@ setTimeout(()=>{ listenJackpot(); }, 1000);
 </div>
 </div>
 <script>
+function jpUid(){
+  let saved = localStorage.getItem('uid') || localStorage.getItem('guestId');
+  if(saved) return saved;
+  let g = 'guest_'+Date.now();
+  localStorage.setItem('guestId', g);
+  return g;
+}
+function jpDb(){ return window.db; }
+function jpTools(){ return window.firebaseTools; }
+  
 async function joinJackpot(tier){
   alert('Join clicked: '+tier);
   try{
