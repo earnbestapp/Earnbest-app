@@ -1286,7 +1286,6 @@ async function clickAvatar(amount, group, avatarName) {
   }
 // ===== NEW JACKPOT - FIRESTORE VERSION =====
 
-window.joinJackpot = joinJackpot;
 async function boostJackpot(tier){
   try{
     let uid = jpUid();
@@ -1411,6 +1410,7 @@ setTimeout(()=>{
 }, 500);
   }catch(e){ alert('Join Error: '+e.message); console.log(e); }
 }
+window.joinJackpot = joinJackpot;
 async function listenJackpot(){
   let db = jpDb(), T = jpTools();
   async function updateOne(tier){
