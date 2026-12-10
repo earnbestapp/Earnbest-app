@@ -1208,10 +1208,6 @@ const db = (typeof firebase !== 'undefined') ? firebase.firestore() : window.db;
 const AD_SECONDS = 15; // 15s per ad = $0.03 per ad, $0.30 for 10 ads
 const PAY_PER_SECOND = 0.002;
 
-async function clickAvatar(amount, group, avatarName) {
-  let myJoin = localStorage.getItem('userJoined');
-  if (myJoin) { alert('🔒 Already locked in: ' + myJoin); return; }
-
   let adCount = 0;
   let totalEarned = 0;
 
@@ -1219,46 +1215,6 @@ async function clickAvatar(amount, group, avatarName) {
   popup.id = 'adPopup';
   popup.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.95); z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center;';
   document.body.appendChild(popup);
-
-  function showAd() {
-    adCount++;
-    let payThisAd = (AD_SECONDS * PAY_PER_SECOND).toFixed(3);
-    totalEarned += parseFloat(payThisAd);
-    let seconds = AD_SECONDS;
-
-    popup.innerHTML = `
-      <div style="color:#f9ca24; font-size:12px;">JOINING ${avatarName} • Group ${group} • $${amount}</div>
-      <h2 style="color:#fff; margin:10px 0;">📺 Ad ${adCount} / 10</h2>
-      <div style="width:280px; height:180px; background:linear-gradient(135deg,#00d4ff,#7d5fff); border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff;">
-        <div style="font-size:40px;">🎬</div>
-        <div style="font-size:12px; margin-top:5px;">Sponsored Ad • 15s</div>
-        <div style="font-size:12px; color:#00ff88;">+ $${payThisAd} for this ad</div>
-      </div>
-      <div style="color:#fff; font-size:13px; margin:10px 0;">Watch to register... Longer = More Pay</div>
-      <div style="background:#222; width:280px; height:10px; border-radius:10px; overflow:hidden;"><div id="adBar" style="width:0%; height:100%; background:#00ff88;"></div></div>
-      <div id="adTimer" style="color:#fff; margin:10px 0;">Please wait ${seconds}s...</div>
-      <div style="color:#aaa; font-size:11px;">Ad ${adCount} of 10 • Earned so far: $${totalEarned.toFixed(3)}</div>
-      <div style="color:#00ff88; font-size:11px; margin-top:5px;">⏳ AUTO - No button, it will go by itself</div>
-    `;
-    let bar = document.getElementById('adBar');
-    let timerEl = document.getElementById('adTimer');
-    let t = seconds;
-    let iv = setInterval(() => {
-      t--;
-      bar.style.width = ((seconds - t) / seconds * 100) + '%';
-      if (t <= 0) {
-        clearInterval(iv);
-        bar.style.width = '100%';
-        timerEl.innerText = '✅ Ad finished! Loading next...';
-        setTimeout(() => {
-          if (adCount >= 10) finishRegister();
-          else showAd();
-        }, 800);
-      } else {
-        timerEl.innerText = `Please wait ${t}s... +$${payThisAd}`;
-      }
-    }, 1000);
-  }
 
   async function finishRegister() {
     popup.innerHTML = `<h2 style="color:#fff;">✅ 10 Ads Done!<br><span style="font-size:14px; color:#00ff88;">Earned $${totalEarned.toFixed(3)} from ads</span><br><span style="font-size:14px;">Auto Registering to Firebase...</span></h2>`;
@@ -1284,53 +1240,6 @@ async function clickAvatar(amount, group, avatarName) {
 
   showAd();
   }
-// ===== NEW JACKPOT - FIRESTORE VERSION =====
-
-async function boostJackpot(tier){
-  try{
-    let uid = jpUid();
-    let db = jpDb(), T = jpTools();
-    let userSnap = await T.getDoc(T.doc(db, 'jackpot_users', uid));
-    if(!userSnap.exists() || userSnap.data().joinedTier!==tier){ alert('Join '+tier.toUpperCase()+' first!'); return; }
-    let tierRef = T.doc(db, 'jackpot', tier);
-    let tierSnap = await T.getDoc(tierRef);
-    let data = tierSnap.data()||{};
-    let today = jpToday();
-    let daily = data.daily||{};
-    let todayMap = daily[today]||{};
-    let boosts = todayMap[uid]||0;
-    if(boosts>=JP_MAX_BOOSTS){ alert('50/50 done today! Come tomorrow'); return; }
-    await showMonetag();
-
-    todayMap[uid]=boosts+1;
-    daily[today]=todayMap;
-    let raceCoins = data.raceCoins||{};
-    raceCoins[uid]=(raceCoins[uid]||0)+1;
-    let money = (data.money||0)+0.10; // change to your real ad revenue
-
-    await T.setDoc(tierRef, {daily, raceCoins, money}, {merge:true});
-  }catch(e){ alert('Boost Error: '+e.message); }
-}
-
-async function doDraw(tier, data, cfg){
-  try{
-    let db = jpDb(), T = jpTools();
-    let tierRef = T.doc(db, 'jackpot', tier);
-    let coins = data.raceCoins||{};
-    let sorted = Object.entries(coins).sort((a,b)=>b[1]-a[1]).slice(0,3);
-    let winners = sorted.map((e,i)=>({uid:e[0], coins:e[1], prize:cfg.prizes[i]||0}));
-    await T.setDoc(tierRef, {winners, drawn:true, money:0, membersCount:0, raceCoins:{}, daily:{}}, {merge:true});
-    for(let w of winners){
-      // Pay to wallet - change 'users' to your real collection if different
-      let uRef = T.doc(db, 'users', w.uid);
-      let uSnap = await T.getDoc(uRef);
-      let bal = uSnap.exists() ? (uSnap.data().balance||0) : 0;
-      await T.setDoc(uRef, {balance: bal + w.prize}, {merge:true});
-      await T.deleteDoc(T.doc(db, 'jackpot_users', w.uid));
-    }
-    alert(tier.toUpperCase()+' DRAW DONE! 1st $'+cfg.prizes[0]);
-  }catch(e){ alert('Draw Error: '+e.message); }
-}
 </script>
 </div>
 <div class="bottom" style="display:flex !important; position:fixed !important; bottom:0 !important; left:0 !important; right:0 !important; height:70px !important; background:#ffffff !important; z-index:99999 !important; border-top:2px solid #000 !important;">
