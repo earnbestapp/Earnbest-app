@@ -1286,11 +1286,6 @@ async function clickAvatar(amount, group, avatarName) {
   }
 // ===== NEW JACKPOT - FIRESTORE VERSION =====
 
-function jpToday(){
-  let d=new Date();
-  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-}
-
 window.joinJackpot = joinJackpot;
 async function boostJackpot(tier){
   try{
@@ -1399,6 +1394,10 @@ setTimeout(()=>{ listenJackpot(); }, 1000);
 </div>
 </div>
 <script>
+function jpToday(){
+  let d=new Date();
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
 var JP_CONFIG = {
   bronze:{target:100, prizes:[50,25,15], company:10},
   silver:{target:500, prizes:[250,125,75], company:50},
