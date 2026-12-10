@@ -1331,9 +1331,6 @@ async function doDraw(tier, data, cfg){
     alert(tier.toUpperCase()+' DRAW DONE! 1st $'+cfg.prizes[0]);
   }catch(e){ alert('Draw Error: '+e.message); }
 }
-// Run immediately, don't wait for DOMContentLoaded
-listenJackpot();
-setTimeout(()=>{ listenJackpot(); }, 1000);
 </script>
 </div>
 <div class="bottom" style="display:flex !important; position:fixed !important; bottom:0 !important; left:0 !important; right:0 !important; height:70px !important; background:#ffffff !important; z-index:99999 !important; border-top:2px solid #000 !important;">
@@ -1448,8 +1445,7 @@ if(leftEl) leftEl.textContent = JP_MAX_BOOSTS - myBoosts;
       if(money>=cfg.target && !d.drawn){ doDraw(tier, d, cfg); }
       if(d.winners){
         let winEl = document.getElementById('winners-'+tier);
-if(winEl) winEl.innerHTML = '<b>🏆 Winners:</b><br>1st ...
-      }
+if(winEl) winEl.innerHTML = '<b>🏆 Winners:</b>';
     }catch(e){ console.log('Listen error '+tier, e.message); }
   }
   async function updateAll(){
