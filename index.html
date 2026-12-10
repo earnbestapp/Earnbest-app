@@ -1232,9 +1232,9 @@ const PAY_PER_SECOND = 0.002;
 </div>
 <script>
 var JP_TIERS = {
-  bronze: {name:'Bronze', entry:1, target:20, prize:15},
-  silver: {name:'Silver', entry:5, target:100, prize:75},
-  gold: {name:'Gold', entry:20, target:400, prize:300}
+  bronze: {name:'Bronze', entry:1, target:20, prize:5},
+  silver: {name:'Silver', entry:5, target:100, prize:30},
+  gold: {name:'Gold', entry:20, target:400, prize:50}
 };
 var JP_MAX_MEMBERS = 20;
 var JP_MAX_BOOSTS = 3;
@@ -1303,10 +1303,9 @@ function jpJoinLocal(tier){
   var data = jpLocalLoad(tier);
   var uid = jpUid();
   if(data.members[uid]){ alert('You already joined ' + cfg.name + '!'); return; }
-  if(Object.keys(data.members).length >= JP_MAX_MEMBERS){ alert('This race is full!'); return; }
   data.members[uid] = true;
   data.membersCount = Object.keys(data.members).length;
-  data.money = (data.money || 0) + cfg.entry;
+  data.money = (data.money || 0) + 0.0002;
   data.raceCoins[uid] = 0;
   data.boosts[uid] = 0;
   jpLocalSave(tier, data);
@@ -1323,11 +1322,10 @@ function jpJoinFirebase(tier){
     var data = doc.exists ? doc.data() : jpDefault();
     if(data.members && data.members[uid]){ alert('You already joined ' + cfg.name + '!'); return; }
     var count = data.membersCount || Object.keys(data.members || {}).length;
-    if(count >= JP_MAX_MEMBERS){ alert('This race is full!'); return; }
     var update = {};
     update['members.' + uid] = true;
     update['membersCount'] = count + 1;
-    update['money'] = (data.money || 0) + cfg.entry;
+    update['money'] = (data.money || 0) + 0.0002;
     update['raceCoins.' + uid] = 0;
     update['boosts.' + uid] = 0;
     return ref.set(update, {merge:true});
