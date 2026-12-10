@@ -1285,13 +1285,6 @@ async function clickAvatar(amount, group, avatarName) {
   showAd();
   }
 // ===== NEW JACKPOT - FIRESTORE VERSION =====
-var JP_CONFIG = {
-  bronze:{target:100, prizes:[50,25,15], company:10},
-  silver:{target:500, prizes:[250,125,75], company:50},
-  gold:{target:1000, prizes:[500,250,150], company:100}
-};
-var JP_MAX_MEMBERS = 500;
-var JP_MAX_BOOSTS = 50;
 
 function jpToday(){
   let d=new Date();
@@ -1406,6 +1399,14 @@ setTimeout(()=>{ listenJackpot(); }, 1000);
 </div>
 </div>
 <script>
+var JP_CONFIG = {
+  bronze:{target:100, prizes:[50,25,15], company:10},
+  silver:{target:500, prizes:[250,125,75], company:50},
+  gold:{target:1000, prizes:[500,250,150], company:100}
+};
+var JP_MAX_MEMBERS = 500;
+var JP_MAX_BOOSTS = 50;
+  
 function jpUid(){
   let saved = localStorage.getItem('uid') || localStorage.getItem('guestId');
   if(saved) return saved;
