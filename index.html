@@ -1215,31 +1215,6 @@ const PAY_PER_SECOND = 0.002;
   popup.id = 'adPopup';
   popup.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.95); z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center;';
   document.body.appendChild(popup);
-
-  async function finishRegister() {
-    popup.innerHTML = `<h2 style="color:#fff;">✅ 10 Ads Done!<br><span style="font-size:14px; color:#00ff88;">Earned $${totalEarned.toFixed(3)} from ads</span><br><span style="font-size:14px;">Auto Registering to Firebase...</span></h2>`;
-    try {
-      await db.collection('squadJoins').add({
-        amount: Number(amount), group: group, avatar: avatarName,
-        adsWatched: 10, adSeconds: 15, adEarnings: totalEarned,
-        joinedAt: new Date().toISOString()
-      });
-      let ref = db.collection('jackpotAds').doc(amount + '_Group_' + group);
-      let doc = await ref.get();
-      let cur = doc.exists ? (doc.data().generated || 0) : 5;
-      await ref.set({ generated: cur + totalEarned, updatedAt: new Date().toISOString() }, {merge:true});
-    } catch(e) { alert('Firebase error: ' + e.message); popup.remove(); return; }
-
-    localStorage.setItem('userJoined', `${amount}-${group}-${avatarName}`);
-    setTimeout(() => {
-      popup.remove();
-      alert(`🎉 AUTO REGISTERED!\n✅ 10 ads watched (15s each)\n💵 You earned $${totalEarned.toFixed(3)} from ads\n✅ JOINED ${avatarName} Group ${group}\n🪙 $${amount} LOCKED in Firebase`);
-      openSquad(amount);
-    }, 1200);
-  }
-
-  showAd();
-  }
 </script>
 </div>
 <div class="bottom" style="display:flex !important; position:fixed !important; bottom:0 !important; left:0 !important; right:0 !important; height:70px !important; background:#ffffff !important; z-index:99999 !important; border-top:2px solid #000 !important;">
