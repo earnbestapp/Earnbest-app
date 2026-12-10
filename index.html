@@ -1251,7 +1251,7 @@ function jpToday(){
   var d = new Date();
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
-function jpKey(tier){ return jpToday()+'_'+tier; }
+function jpKey(tier){ return tier; }
 function jpDb(){
   try{ if(window.db && window.db.collection) return window.db.collection('jackpot'); }catch(e){}
   return null;
@@ -1303,7 +1303,7 @@ function jpJoinLocal(tier){
   if(data.members[uid]){ alert('You already joined ' + cfg.name + '!'); return; }
   data.members[uid] = true;
   data.membersCount = Object.keys(data.members).length;
-  data.money = (data.money || 0) + 0.0002;
+  data.money = (data.money || 0) + 0.00007;
   data.raceCoins[uid] = 0;
   data.boosts[uid] = 0;
   jpLocalSave(tier, data);
@@ -1323,7 +1323,7 @@ function jpJoinFirebase(tier){
     var update = {};
     update['members.' + uid] = true;
     update['membersCount'] = count + 1;
-    update['money'] = (data.money || 0) + 0.0002;
+    update['money'] = (data.money || 0) + 0.00007;
     update['raceCoins.' + uid] = 0;
     update['boosts.' + uid] = 0;
     return ref.set(update, {merge:true});
@@ -1331,8 +1331,7 @@ function jpJoinFirebase(tier){
     alert('Joined ' + cfg.name + ' Race! Good luck!');
     listenJackpot();
   }).catch(function(err){
-    alert('Join failed, trying local: ' + err.message);
-    jpJoinLocal(tier);
+    alert('Join failed - please check internet and try again');
   });
 }
 
