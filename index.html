@@ -1186,19 +1186,6 @@ if(window.db && window.firebaseTools){
   document.getElementById('quizStatus').innerText = "🎉 Correct! +5 🌸";
 }
 renderAdminPanel();
-// ===== YOUR FIREBASE - EarnBestApp =====
-const firebaseConfig = {
-  apiKey: "AIzaSyAT2yyN4Q9xdp45SXGks9_OmPkSk5nQ0rE",
-  authDomain: "earnbestapp-6af7d.firebaseapp.com",
-  projectId: "earnbestapp-6af7d",
-  storageBucket: "earnbestapp-6af7d.firebasestorage.app",
-  messagingSenderId: "495301548136",
-  appId: "1:495301548136:web:7dee4a884a80cf968d03dd"
-};
-if (typeof firebase !== 'undefined' && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
-const db = (typeof firebase !== 'undefined') ? firebase.firestore() : window.db;
-window.db = db;
-
 // ===== AD SETTINGS - 15 SECONDS =====
 const AD_SECONDS = 15; // 15s per ad = $0.03 per ad, $0.30 for 10 ads
 const PAY_PER_SECOND = 0.002;
@@ -1235,7 +1222,7 @@ var JP_TIERS = {
 };
 var JP_MAX_MEMBERS = 20;
 var JP_MAX_BOOSTS = 3;
-
+var jpTier = null; var jpJoined = false;
 function jpUid(){
   try{
     var tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.user;
@@ -1275,7 +1262,7 @@ function jpShowAd(){
   tier = tier || (typeof jpTier !== 'undefined' ? jpTier : null) || 'bronze';
   var uid = jpUid();
   var joined = false;
-  try{ var d = jpData(tier); if(d && d.members && d.members[uid]) joined = true; }catch(e){}
+  try{ var d = null; }catch(e){}
   if(typeof jpJoined !== 'undefined' && jpJoined) joined = true;
   if(joined){
     alert('You already joined ' + tier + '!');
@@ -1321,14 +1308,15 @@ function jpJoinLocal(tier){
 function jpJoinFirebase(tier){
   var cfg = JP_TIERS[tier];
   var col = jpDb();
+  if(!col){ alert('Firebase not connected'); return; }
   var uid = jpUid();
   var ref = col.doc(jpKey(tier));
   ref.get().then(function(doc){
     var data = doc.exists ? doc.data() : jpDefault();
     if(data.members && data.members[uid]){
-  alert('You already joined ' + cfg.name + '!');
-  return;
-    }
+  alert('You already joined ' + cfg.name + ' Race!');
+  throw new Error('ALREADY_JOINED');
+      }
     var count = data.membersCount || Object.keys(data.members || {}).length;
     var update = {};
     update['members.' + uid] = true;
@@ -1342,8 +1330,8 @@ function jpJoinFirebase(tier){
     jpJoined = true;
     listenJackpot();
   }).catch(function(err){
-    alert('Join failed - please check internet and try again');
-  });
+    if(err && err.message === 'ALREADY_JOINED'){ return; }
+alert('Join failed - please check internet and try again');
 }
 
 function boostJackpot(tier){
