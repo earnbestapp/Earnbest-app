@@ -1397,7 +1397,7 @@ function jpRender(tier, data){
   if(myEl) myEl.textContent = coins;
   var leftEl = document.getElementById('left-'+tier);
   if(leftEl) leftEl.textContent = '∞ Unlimited';
-  var joinBtn = document.getElementById('jpJoinBtn');
+  var joinBtn = document.getElementById('jpJoinBtn-' + tier);
 if(joinBtn){
   var isJoined = !!(data.members && data.members[uid]);
   joinBtn.disabled = isJoined;
