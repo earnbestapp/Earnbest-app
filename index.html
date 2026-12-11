@@ -1329,9 +1329,10 @@ function jpJoinFirebase(tier){
     alert('Joined ' + cfg.name + ' Race! Good luck!');
     jpJoined = true;
     listenJackpot();
-  }).catch(function(err){
-    if(err && err.message === 'ALREADY_JOINED'){ return; }
-alert('Join failed - please check internet and try again');
+}).catch(function(err){
+  if(err && err.message === 'ALREADY_JOINED'){ return; }
+  alert('Join failed - please check internet and try again');
+  }
 }
 
 function boostJackpot(tier){
@@ -1388,10 +1389,11 @@ function jpRender(tier, data){
 if(joinBtn){
   var isJoined = !!(data.members && data.members[uid]);
   joinBtn.disabled = isJoined;
-  if(isJoined){
+    if(isJoined){
     joinBtn.innerText = '✅ Joined';
   } else {
     joinBtn.innerText = 'Join ' + cfg.name;
+  }
   }
 }
 
