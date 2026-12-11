@@ -1272,13 +1272,12 @@ function jpShowAd(){
 }
 
   function joinJackpot(tier){
-  tier = tier || jpTier || 'bronze';
+  tier = tier || (typeof jpTier !== 'undefined' ? jpTier : null) || 'bronze';
   var uid = jpUid();
-  if(jpData && jpData.members && jpData.members[uid]){
-    alert('You already joined ' + tier + '!');
-    return;
-  }
-  if(jpJoined){
+  var joined = false;
+  try{ var d = jpData(tier); if(d && d.members && d.members[uid]) joined = true; }catch(e){}
+  if(typeof jpJoined !== 'undefined' && jpJoined) joined = true;
+  if(joined){
     alert('You already joined ' + tier + '!');
     return;
   }
@@ -1348,7 +1347,7 @@ function jpJoinFirebase(tier){
 }
 
 function boostJackpot(tier){
-  tier = tier || jpTier || 'bronze';
+  tier = tier || (typeof jpTier !== 'undefined' ? jpTier : null) || 'bronze';
   var col = jpDb();
   var uid = jpUid();
   alert('Watch ad to Boost...');
