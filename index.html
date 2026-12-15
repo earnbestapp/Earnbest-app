@@ -377,7 +377,7 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
     <p id="jackpotStatus" style="font-size:13px; margin:0;">Not Joined Yet</p>
   </div>
 
-  <button id="joinJackpotBtn" onclick="alert('button works')">
+  <button id="joinJackpotBtn" onclick="joinJackpot()" style="width:100%; padding:14px; margin-top:12px; background:#000; color:#FFD700; border:none; border-radius:12px; font-weight:bold; font-size:16px;">JOIN JACKPOT</button>
   <button id="boostJackpotBtn" onclick="boostJackpot()" style="width:100%; padding:14px; margin-top:8px; background:#fff; color:#000; border:none; border-radius:12px; font-weight:bold; font-size:16px; display:none;">BOOST +1 COIN - Watch 3 Ads</button>
   <p style="text-align:center; font-size:12px; margin-top:8px;">Join = 10 Ads • Each Boost = 3 Ads = +1 Race Coin</p>
 </div>
@@ -428,6 +428,7 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 </div>
 </div>
 <script>
+window.onerror = function(m){ alert('JS ERROR: ' + m); };
 if(window.Telegram && window.Telegram.WebApp){
 Telegram.WebApp.ready();
 Telegram.WebApp.expand();}
@@ -1212,8 +1213,8 @@ firebase.auth().onAuthStateChanged(user => {
 });
 
 function getJackpotRef(){
-  return firebase.firestore().collection('jackpotPlayers').doc(myUid);
-}
+  return firebase.firestore().collection('jackpotPlayers').doc(String(myId));
+  }
 
 async function addToJackpotPool(){
   // $0.00007 per Join OR per Boost
@@ -1279,7 +1280,7 @@ async function watchAds(count){
 }
 
 async function joinJackpot(){
-  if(!myUid) return alert('Please login first');
+  if(!myId || myId==='-') return alert('Please open in Telegram');
   if(myJoined) return alert('You already joined!');
   if(!confirm('Watch 10 Ads to JOIN Jackpot?')) return;
 
@@ -1330,11 +1331,6 @@ function loadLeaderboard(){
       document.getElementById('rank3Coins').innerText = players[2] ? players[2].coins : 0;
     });
   }
-  
-
-
-
-
 </script>
 </body>
 </html>
