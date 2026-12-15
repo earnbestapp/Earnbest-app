@@ -707,7 +707,7 @@ function applyTgUser(tgUser){
   }
 
   let el5 = document.getElementById('refLink');
-  if(el5) el5.innerText = 'https://t.me/YourBot?start=' + myUserId;
+  if(el5) el5.innerText = 'https://t.me/EarnBestAppBot?start=' + myUserId;
 
   return true;
 }
@@ -732,7 +732,8 @@ try{
 if(!myUserId){
 myUserId = "guest_" + Math.random().toString(36).slice(2,10);
 localStorage.setItem('my_user_id', myUserId);
-document.getElementById('refLink').innerText='https://t.me/EarnBestAppBot?start='+myUserId;
+let _ref2 = document.getElementById('refLink');
+if(_ref2) _ref2.innerText = 'https://t.me/EarnBestAppBot?start=' + myUserId;
 }
 async function saveReferral(){
 if(!inviterIdFromLink) return;
