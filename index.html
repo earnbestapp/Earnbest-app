@@ -426,6 +426,11 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <h3 style="margin:0 0 10px">Withdraw History</h3>
 <div id="walletHistoryList" style="font-size:14px">No withdrawals yet</div>
 </div>
+<div id="adminPanel" style="display:none; padding:15px; background:#fff3cd; border:2px solid #ffc107; border-radius:12px; margin:10px;">
+  <h3 style="margin:0;">👑 Admin - Withdrawals</h3>
+  <p style="font-size:12px; color:#666;">Only you can see this.</p>
+  <div id="adminWithdrawals">Loading...</div>
+</div>
 </div>
 <script>
 window.onerror = function(m){ alert('JS ERROR: ' + m); };
@@ -1160,6 +1165,74 @@ if(window.db && window.firebaseTools){
   showReward(5);
   document.getElementById('quizStatus').innerText = "🎉 Correct! +5 🌸";
 }
+// 👑 ADMIN - Change this to YOUR Telegram ID
+const ADMIN_ID = '2080782332'; // e.g. '123456789'
+
+function renderAdminPanel(){
+  // Only show for admin
+  if(String(myId) !== String(ADMIN_ID)) return;
+
+  let panel = document.getElementById('adminPanel');
+  if(!panel) return;
+  panel.style.display = 'block';
+
+  // Load pending withdrawals from Firebase
+  firebase.firestore().collection('withdrawals')
+    .where('status', '==', 'pending')
+    .orderBy('createdAt', 'desc')
+    .limit(50)
+    .get()
+    .then(snap => {
+      let box = document.getElementById('adminWithdrawals');
+      if(snap.empty){
+        box.innerHTML = '<p>No pending withdrawals. ✅</p>';
+        return;
+      }
+      let html = '';
+      snap.forEach(doc => {
+        let w = doc.data();
+        html += `
+          <div style="border:1px solid #ddd; padding:10px; margin:8px 0; border-radius:8px; background:#fff;">
+            <b>User:</b> ${w.username || w.userId || w.myId}<br>
+            <b>Amount:</b> $${w.amount}<br>
+            <b>Wallet:</b> ${w.wallet || w.address || 'N/A'}<br>
+            <b>Date:</b> ${(w.createdAt && w.createdAt.toDate) ? w.createdAt.toDate().toLocaleString() : ''}<br><br>
+            <button onclick="approveWithdrawal('${doc.id}', '${w.userId || w.myId}')" style="background:green; color:#fff; border:none; padding:8px 12px; border-radius:8px; margin-right:8px;">✅ Approve</button>
+            <button onclick="rejectWithdrawal('${doc.id}')" style="background:red; color:#fff; border:none; padding:8px 12px; border-radius:8px;">❌ Reject</button>
+          </div>`;
+      });
+      box.innerHTML = html;
+    })
+    .catch(e => {
+      document.getElementById('adminWithdrawals').innerHTML = 'Error loading: ' + e.message;
+    });
+}
+
+function approveWithdrawal(docId, userId){
+  if(!confirm('Approve this withdrawal? Have you sent the money?')) return;
+  firebase.firestore().collection('withdrawals').doc(docId).update({
+    status: 'approved',
+    approvedAt: firebase.firestore.FieldValue.serverTimestamp(),
+    approvedBy: String(myId)
+  }).then(() => {
+    alert('Approved ✅');
+    renderAdminPanel(); // reload list
+  });
+}
+
+function rejectWithdrawal(docId){
+  let reason = prompt('Why reject? (optional)', 'Invalid wallet');
+  firebase.firestore().collection('withdrawals').doc(docId).update({
+    status: 'rejected',
+    rejectReason: reason || '',
+    rejectedAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(() => {
+    alert('Rejected ❌');
+    renderAdminPanel();
+  });
+}
+
+// Call it after login / on load
 renderAdminPanel();
 // ===== AD SETTINGS - 15 SECONDS =====
 const AD_SECONDS = 15; // 15s per ad = $0.03 per ad, $0.30 for 10 ads
