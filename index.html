@@ -1269,18 +1269,20 @@ function jpShowAd(){
     if(typeof showMonetag === 'function') return showMonetag();
     if(typeof window.showMonetag === 'function') return window.showMonetag();
     if(typeof window.showRewardedAd === 'function') return window.showRewardedAd();
-  }catch(e){}
   }catch(e){
   return Promise.reject(e);
 }
+}
 // --- SINGLE JACKPOT - FIREBASE FINAL ---
 let myUid = null;
+if(myId && myId !== '-') myUid = String(myId);
 let myCoins = 0;
 let myJoined = false;
 
 firebase.auth().onAuthStateChanged(user => {
-  if(!user) return;
-  myUid = user.uid;
+  if(user) myUid = user.uid;
+  else if(myId && myId !== '-') myUid = String(myId); // 👈 use Telegram ID
+  if(!myUid) return;
   loadMyJackpot();
   loadLeaderboard();
   loadJackpotTotal(); // <-- NEW
