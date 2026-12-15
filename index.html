@@ -691,11 +691,24 @@ function applyTgUser(tgUser){
   if(!tgUser) return false;
   myUserId = String(tgUser.id);
   localStorage.setItem('my_user_id', myUserId);
-  document.getElementById('userName').innerText = (tgUser.first_name||'')+' '+(tgUser.last_name||'');
-  document.getElementById('userHandle').innerText = '@'+(tgUser.username||'guest');
-  document.getElementById('userIdBadge').innerText = 'ID: '+tgUser.id;
-  if(tgUser.photo_url) document.getElementById('userPhoto').src = tgUser.photo_url;
-  document.getElementById('refLink').innerText = 'https://t.me/EarnBestAppBot?start='+tgUser.id;
+
+  let el1 = document.getElementById('userName');
+  if(el1) el1.innerText = tgUser.first_name || tgUser.username || 'User';
+
+  let el2 = document.getElementById('userHandle');
+  if(el2) el2.innerText = tgUser.username ? '@' + tgUser.username : '';
+
+  let el3 = document.getElementById('userIdBadge');
+  if(el3) el3.innerText = 'ID: ' + myUserId;
+
+  if(tgUser.photo_url){
+    let el4 = document.getElementById('userAvatar');
+    if(el4) el4.src = tgUser.photo_url;
+  }
+
+  let el5 = document.getElementById('refLink');
+  if(el5) el5.innerText = 'https://t.me/YourBot?start=' + myUserId;
+
   return true;
 }
 
