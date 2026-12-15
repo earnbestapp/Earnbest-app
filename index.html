@@ -1279,14 +1279,12 @@ if(myId && myId !== '-') myUid = String(myId);
 let myCoins = 0;
 let myJoined = false;
 
-firebase.auth().onAuthStateChanged(user => {
-  if(user) myUid = user.uid;
-  else if(myId && myId !== '-') myUid = String(myId); // 👈 use Telegram ID
-  if(!myUid) return;
+// 👇 ADD THESE - run directly, no Auth needed
+if(myUid){
   loadMyJackpot();
   loadLeaderboard();
-  loadJackpotTotal(); // <-- NEW
-});
+  loadJackpotTotal();
+}
 
 function getJackpotRef(){
   return firebase.firestore().collection('jackpotPlayers').doc(String(myId));
