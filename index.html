@@ -901,7 +901,8 @@ updateYtButton();
 showReward(15);
 }
 updateYtButton();
-document.body.appendChild(document.querySelector('.bottom'));
+let _bottom = document.querySelector('.bottom');
+if(_bottom) document.body.appendChild(_bottom);
 // --- WALLET FIX V2 - FORCE SHOW ---
 function buildWallet(){
   let flowers = localStorage.getItem('flowers') || localStorage.getItem('balance') || localStorage.getItem('coins') || '0';
