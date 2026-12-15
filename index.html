@@ -1348,9 +1348,9 @@ function loadJackpotTotal(){
     let prize2 = total * 0.27; // 2nd
     let prize3 = total * 0.18; // 3rd
 
-    document.getElementById('prize1').innerText = '$' + prize1.toFixed(5);
-    document.getElementById('prize2').innerText = '$' + prize2.toFixed(5);
-    document.getElementById('prize3').innerText = '$' + prize3.toFixed(5);
+    let _p1 = document.getElementById('prize1'); if(_p1) _p1.innerText = '$' + prize1.toFixed(5);
+    let _p2 = document.getElementById('prize2'); if(_p2) _p2.innerText = '$' + prize2.toFixed(5);
+    let _p3 = document.getElementById('prize3'); if(_p3) _p3.innerText = '$' + prize3.toFixed(5);
   });
 }
 function showOneAd(){
@@ -1411,12 +1411,12 @@ function loadLeaderboard(){
     .onSnapshot(snap => {
       let players = [];
       snap.forEach(d => players.push(d.data()));
-      document.getElementById('rank1').innerText = players[0] ? players[0].username : '-';
-      document.getElementById('rank1Coins').innerText = players[0] ? players[0].coins : 0;
-      document.getElementById('rank2').innerText = players[1] ? players[1].username : '-';
-      document.getElementById('rank2Coins').innerText = players[1] ? players[1].coins : 0;
-      document.getElementById('rank3').innerText = players[2] ? players[2].username : '-';
-      document.getElementById('rank3Coins').innerText = players[2] ? players[2].coins : 0;
+let _r1 = document.getElementById('rank1'); if(_r1) _r1.innerText = players[0] ? players[0].username : '-';
+let _r1c = document.getElementById('rank1Coins'); if(_r1c) _r1c.innerText = players[0] ? players[0].coins : 0;
+let _r2 = document.getElementById('rank2'); if(_r2) _r2.innerText = players[1] ? players[1].username : '-';
+let _r2c = document.getElementById('rank2Coins'); if(_r2c) _r2c.innerText = players[1] ? players[1].coins : 0;
+let _r3 = document.getElementById('rank3'); if(_r3) _r3.innerText = players[2] ? players[2].username : '-';
+let _r3c = document.getElementById('rank3Coins'); if(_r3c) _r3c.innerText = players[2] ? players[2].coins : 0;
     });
   }
 </script>
