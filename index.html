@@ -480,7 +480,7 @@ function go(p,el){
     pg.style.display='block';
   }
   // 3. Hide Jackpot from ALL pages, show ONLY on Tasks
-  let jp=document.getElementById('jackpotSquads');
+  let jp=document.getElementById('jackpot-single');
   if(jp){
     if(p==='tasks'){
       jp.style.display='block';
@@ -500,7 +500,7 @@ function go(p,el){
 
 // 5. On first load, hide Jackpot (because we start on Home)
 document.addEventListener('DOMContentLoaded', function(){
-  let jp=document.getElementById('jackpotSquads');
+  let jp=document.getElementById('jackpot-single');
   if(jp){ jp.style.display='none'; }
   go('home', document.getElementById('nav-home'));
 });
