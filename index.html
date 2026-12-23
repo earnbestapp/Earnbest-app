@@ -1372,9 +1372,8 @@ async function watchAds(count){
 }
 
 async function joinJackpot(){
+  document.getElementById('joinBtn').textContent='CLICKED...';
   if(!myId || myId==='-') return alert('Please open in Telegram');
-  if(myJoined) return alert('You already joined!');
-
   try{
     await watchAds(10); // must watch all 10 FULL ads
   } catch(e){
