@@ -379,7 +379,7 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
     <p id="jackpotStatus" style="font-size:13px; margin:0;">Not Joined Yet</p>
   </div>
 
-  <button id="joinJackpotBtn" onclick="this.textContent='TAPPED'; joinJackpot()" style="width:100%; padding:14px; margin-top:12px; background:#000; color:#FFD700; border:none; border-radius:12px; font-weight:bold; font-size:16px;">JOIN JACKPOT</button>
+  <button id="joinJackpotBtn" onclick="joinJackpot()" style="width:100%; padding:14px; margin-top:12px; background:#000; color:#FFD700; border:none; border-radius:12px; font-weight:bold; font-size:16px;">JOIN JACKPOT</button>
   <button id="boostJackpotBtn" onclick="boostJackpot()" style="width:100%; padding:14px; margin-top:8px; background:#fff; color:#000; border:none; border-radius:12px; font-weight:bold; font-size:16px; display:none;">BOOST +1 COIN - Watch 3 Ads</button>
   <p style="text-align:center; font-size:12px; margin-top:8px;">Join = 10 Ads • Each Boost = 3 Ads = +1 Race Coin</p>
 </div>
@@ -1372,13 +1372,23 @@ async function watchAds(count){
 }
 
 async function joinJackpot(){
-  if(!myId || myId==='-') return alert('Please open in Telegram');
-  if(myJoined) return alert('You already joined!');
+  const b = document.getElementById('joinJackpotBtn');
+  b.textContent = 'STEP1 ID:' + myId;
+  if(!myId || myId==='-'){ b.textContent='NO ID'; return; }
+  if(myJoined){ b.textContent='ALREADY JOINED'; return; }
+  b.textContent = 'STEP2 ADS...';
   try{
-    await watchAds(10); // must watch all 10 FULL ads
-  } catch(e){
-    return; // STOP - don't join, don't add $0.00007
-  }
+    await watchAds(10);
+  }catch(e){ b.textContent='ADS FAILED'; return; }
+  b.textContent = 'STEP3 JOINING...';
+  try{
+    const res = await fetch('api.php?action=join_jackpot', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user_id: myId, telegram_id: myId, username: myUsername})});
+    const j = await res.json();
+    if(j.success){ myJoined=true; b.textContent='JOINED!'; }
+    else{ b.textContent='SERVER: ' + (j.error || 'FAILED'); }
+  }catch(e){ b.textContent='FETCH FAILED'; }
+  updateJackpotUI();
+}
 
   // Only runs if all 10 ads finished fully:
   let username = firebase.auth().currentUser.displayName || firebase.auth().currentUser.email || 'Player';
