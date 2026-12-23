@@ -379,7 +379,7 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
     <p id="jackpotStatus" style="font-size:13px; margin:0;">Not Joined Yet</p>
   </div>
 
-  <button id="joinJackpotBtn" onclick="Telegram.WebApp.showAlert('BUTTON CLICKED', ()=>joinJackpot())" style="width:100%; padding:14px; margin-top:12px; background:#000; color:#FFD700; border:none; border-radius:12px; font-weight:bold; font-size:16px;">JOIN JACKPOT</button>
+  <button id="joinJackpotBtn" onclick="joinJackpot()" style="width:100%; padding:14px; margin-top:12px; background:#000; color:#FFD700; border:none; border-radius:12px; font-weight:bold; font-size:16px;">JOIN JACKPOT</button>
   <button id="boostJackpotBtn" onclick="boostJackpot()" style="width:100%; padding:14px; margin-top:8px; background:#fff; color:#000; border:none; border-radius:12px; font-weight:bold; font-size:16px; display:none;">BOOST +1 COIN - Watch 3 Ads</button>
   <p style="text-align:center; font-size:12px; margin-top:8px;">Join = 10 Ads • Each Boost = 3 Ads = +1 Race Coin</p>
 </div>
@@ -1372,32 +1372,20 @@ async function watchAds(count){
 }
 
 async function joinJackpot(){
-  Telegram.WebApp.showAlert('JOIN CLICKED! ID:' + myId);
-  const b = document.getElementById('joinJackpotBtn');
-  b.textContent = 'STEP1 ID:' + myId;
-  if(!myId || myId==='-'){ b.textContent='NO ID'; return; }
-  if(myJoined){ b.textContent='ALREADY JOINED'; return; }
-  b.textContent = 'STEP2 ADS...';
+  Telegram.WebApp.showAlert('STEP 1 - START');
+  if(myJoined){ Telegram.WebApp.showAlert('STEP 2 - ALREADY JOINED'); return; }
+  if(myCoins < 0){ Telegram.WebApp.showAlert('STEP 2 - NO COINS'); return; }
+  Telegram.WebApp.showAlert('STEP 3 - BEFORE AD');
+  if(jpHasAd){
+    try{ await jpShowAd(); Telegram.WebApp.showAlert('STEP 4 - AD DONE'); }
+    catch(e){ Telegram.WebApp.showAlert('STEP 4 - AD FAILED: ' + e.message); return; }
+  }
+  Telegram.WebApp.showAlert('STEP 5 - BEFORE FIREBASE');
   try{
-    await watchAds(10);
-  }catch(e){ b.textContent='ADS FAILED'; return; }
-  b.textContent = 'STEP3 JOINING...';
-  try{
-    // All saved to FIREBASE, not Telegram. myId is just the Firebase key.
-    await getJackpotRef().set({
-      telegram_id: myId,
-      username: myUsername || ('User' + myId),
-      coins: 0,
-      adsWatched: 10,
-      joined: true,
-      joinedAt: Date.now()
-    });
-    await addToJackpotPool();
-    myJoined = true; myCoins = 0;
-    b.textContent = 'JOINED!';
-  }catch(e){ b.textContent='JOIN FAILED: ' + e.message; }
-}
-
+    await db.ref('jackpotEntries/' + myId).set({coins: myCoins, time: Date.now()});
+    Telegram.WebApp.showAlert('STEP 6 - SAVED!');
+  }catch(e){ Telegram.WebApp.showAlert('STEP 6 - FIREBASE FAILED: ' + e.message); }
+    }
 async function boostJackpot(){
   if(!myJoined) return alert('Join first - Watch 10 Ads');
   if(!confirm('Watch 3 Ads to get +1 Race Coin?')) return;
