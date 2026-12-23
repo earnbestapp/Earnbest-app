@@ -1372,6 +1372,7 @@ async function watchAds(count){
 }
 
 async function joinJackpot(){
+  Telegram.WebApp.showAlert('JOIN CLICKED! ID:' + myId);
   const b = document.getElementById('joinJackpotBtn');
   b.textContent = 'STEP1 ID:' + myId;
   if(!myId || myId==='-'){ b.textContent='NO ID'; return; }
