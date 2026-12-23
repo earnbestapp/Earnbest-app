@@ -1374,7 +1374,6 @@ async function watchAds(count){
 async function joinJackpot(){
   if(!myId || myId==='-') return alert('Please open in Telegram');
   if(myJoined) return alert('You already joined!');
-  if(!confirm('Watch 10 Ads to JOIN Jackpot?')) return;
 
   try{
     await watchAds(10); // must watch all 10 FULL ads
