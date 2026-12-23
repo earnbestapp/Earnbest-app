@@ -1382,21 +1382,19 @@ async function joinJackpot(){
   }catch(e){ b.textContent='ADS FAILED'; return; }
   b.textContent = 'STEP3 JOINING...';
   try{
-    const res = await fetch('api.php?action=join_jackpot', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user_id: myId, telegram_id: myId, username: myUsername})});
-    const j = await res.json();
-    if(j.success){ myJoined=true; b.textContent='JOINED!'; }
-    else{ b.textContent='SERVER: ' + (j.error || 'FAILED'); }
-  }catch(e){ b.textContent='FETCH FAILED'; }
-  updateJackpotUI();
-}
-
-  // Only runs if all 10 ads finished fully:
-  let username = firebase.auth().currentUser.displayName || firebase.auth().currentUser.email || 'Player';
-  await getJackpotRef().set({ username: username, coins: 0, joined: true, joinedAt: firebase.firestore.FieldValue.serverTimestamp() });
-  await addToJackpotPool();
-  myJoined = true; myCoins = 0;
-  updateJackpotUI();
-  alert('Welcome to Jackpot!');
+    // All saved to FIREBASE, not Telegram. myId is just the Firebase key.
+    await getJackpotRef().set({
+      telegram_id: myId,
+      username: myUsername || ('User' + myId),
+      coins: 0,
+      adsWatched: 10,
+      joined: true,
+      joinedAt: Date.now()
+    });
+    await addToJackpotPool();
+    myJoined = true; myCoins = 0;
+    b.textContent = 'JOINED!';
+  }catch(e){ b.textContent='JOIN FAILED: ' + e.message; }
 }
 
 async function boostJackpot(){
