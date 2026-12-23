@@ -1372,20 +1372,19 @@ async function watchAds(count){
 }
 
 async function joinJackpot(){
-  Telegram.WebApp.showAlert('STEP 1 - START');
-  if(myJoined){ Telegram.WebApp.showAlert('STEP 2 - ALREADY JOINED'); return; }
-  if(myCoins < 0){ Telegram.WebApp.showAlert('STEP 2 - NO COINS'); return; }
-  Telegram.WebApp.showAlert('STEP 3 - BEFORE AD');
-  if(jpHasAd){
-    try{ await jpShowAd(); Telegram.WebApp.showAlert('STEP 4 - AD DONE'); }
-    catch(e){ Telegram.WebApp.showAlert('STEP 4 - AD FAILED: ' + e.message); return; }
-  }
-  Telegram.WebApp.showAlert('STEP 5 - BEFORE FIREBASE');
-  try{
-    await db.ref('jackpotEntries/' + myId).set({coins: myCoins, time: Date.now()});
-    Telegram.WebApp.showAlert('STEP 6 - SAVED!');
-  }catch(e){ Telegram.WebApp.showAlert('STEP 6 - FIREBASE FAILED: ' + e.message); }
-    }
+  Telegram.WebApp.showAlert('STEP 1 - START', ()=>{
+    if(myJoined){ Telegram.WebApp.showAlert('STEP 2 - ALREADY JOINED'); return; }
+    if(myCoins < 0){ Telegram.WebApp.showAlert('STEP 2 - NO COINS'); return; }
+    Telegram.WebApp.showAlert('STEP 3 - BEFORE AD', async ()=>{
+      if(jpHasAd){
+        try{ await jpShowAd(); Telegram.WebApp.showAlert('STEP 4 - AD DONE', ()=>{ Telegram.WebApp.showAlert('STEP 5 - BEFORE FIREBASE'); }); }
+        catch(e){ Telegram.WebApp.showAlert('STEP 4 - AD FAILED: ' + e.message); return; }
+      } else {
+        Telegram.WebApp.showAlert('STEP 4 - NO AD, SKIP', ()=>{ Telegram.WebApp.showAlert('STEP 5 - BEFORE FIREBASE'); });
+      }
+    });
+  });
+}
 async function boostJackpot(){
   if(!myJoined) return alert('Join first - Watch 10 Ads');
   if(!confirm('Watch 3 Ads to get +1 Race Coin?')) return;
