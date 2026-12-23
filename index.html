@@ -361,29 +361,33 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 <button class="green" id="ytClaimBtn" onclick="claimYoutubeReward()" style="display:none">🎁 Claim 15 🌺</button>
 </div>
 </div>
-<!-- SINGLE JACKPOT - FINAL - START -->
-<div id="jackpot-single" style="margin:12px; padding:16px; background:linear-gradient(135deg,#FFD700,#FF8C00); border-radius:16px; color:#000;">
-  <h2 style="text-align:center; margin:0;">🏆 JACKPOT</h2>
-  <p style="text-align:center; font-size:13px; margin:6px 0;">Unlimited Players • Company 10% • Winners Share 90%</p>
+<!-- SIMPLE JACKPOT -->
+<div style="background:#111827;border-radius:16px;padding:14px;margin:12px 0">
 
-  <!-- TOTAL GENERATED - LIVE -->
-  <div style="background:#000; color:#FFD700; border-radius:12px; padding:10px; text-align:center; margin-top:10px;">
-    <p style="margin:0; font-size:12px;">JACKPOT POOL GENERATED SO FAR</p>
-    <h2 id="jackpotTotal" style="margin:2px 0;">$0.00000</h2>
-    <p style="margin:0; font-size:11px;">+$0.00007 per Join • +$0.00007 per Boost</p>
+  <!-- Top Slider - DOLLARS -->
+  <div style="overflow:hidden;white-space:nowrap;background:#000;color:#FACC15;padding:8px;border-radius:8px;font-weight:bold">
+    <marquee id="jackpotSlider">Jackpot Pool: $0.00 • Round 1 • Loading...</marquee>
   </div>
 
-  <div style="background:#fff; border-radius:12px; padding:12px; margin-top:10px; text-align:center;">
-    <p style="margin:0; font-size:13px;">YOUR RACE COINS</p>
-    <h1 id="myCoins" style="margin:4px 0; font-size:36px;">0</h1>
-    <p id="jackpotStatus" style="font-size:13px; margin:0;">Not Joined Yet</p>
+  <!-- JOIN / BOOST + Race Coins -->
+  <div style="display:flex;align-items:center;gap:10px;margin-top:14px">
+    <button id="joinBoostBtn" onclick="joinOrBoost()" style="width:72px;height:72px;border-radius:14px;background:#FACC15;color:#000;font-weight:900;font-size:16px;border:none">JOIN</button>
+    <div>
+      <div style="color:#aaa;font-size:12px">Your Race Coins</div>
+      <div id="myRaceCoins" style="color:#fff;font-size:26px;font-weight:900">0</div>
+      <div id="jackpotStatus" style="color:#FACC15;font-size:12px">Tap JOIN to watch 10 ads</div>
+    </div>
   </div>
 
-  <button id="joinJackpotBtn" onclick="joinJackpot()" style="width:100%; padding:14px; margin-top:12px; background:#000; color:#FFD700; border:none; border-radius:12px; font-weight:bold; font-size:16px;">JOIN JACKPOT</button>
-  <button id="boostJackpotBtn" onclick="boostJackpot()" style="width:100%; padding:14px; margin-top:8px; background:#fff; color:#000; border:none; border-radius:12px; font-weight:bold; font-size:16px; display:none;">BOOST +1 COIN - Watch 3 Ads</button>
-  <p style="text-align:center; font-size:12px; margin-top:8px;">Join = 10 Ads • Each Boost = 3 Ads = +1 Race Coin</p>
+  <!-- Leaderboard -->
+  <div style="color:#fff;font-weight:bold;margin-top:16px">🏆 Leaderboard</div>
+  <div id="raceLeaderboard" style="color:#ccc;font-size:13px;margin-top:6px">Loading...</div>
+
+  <!-- History by Round -->
+  <div style="color:#fff;font-weight:bold;margin-top:16px">📜 History</div>
+  <div id="raceHistory" style="color:#ccc;font-size:13px;margin-top:6px">No rounds finished yet</div>
+
 </div>
-<!-- SINGLE JACKPOT - FINAL - END -->
 </div>
 </div>
 
@@ -1291,121 +1295,89 @@ function jpShowAd(){
   return Promise.reject(e);
 }
 }
-// --- SINGLE JACKPOT - FIREBASE FINAL ---
-let myUid = null;
-if(myId && myId !== '-') myUid = String(myId);
-let myCoins = 0;
-let myJoined = false;
 
-// 👇 ADD THESE - run directly, no Auth needed
-if(myUid){
-  loadMyJackpot();
-  loadLeaderboard();
-  loadJackpotTotal();
+// ===== SIMPLE JACKPOT - FINAL =====
+let myRaceCoins = 0;
+let myRaceJoined = false;
+let currentRound = 1;
+
+function maskId(id){
+  id = String(id || '');
+  if(id.length < 6) return id + '***';
+  return id.slice(0,3) + '***' + id.slice(-3);
 }
 
-function getJackpotRef(){
-  return firebase.firestore().collection('jackpotPlayers').doc(String(myId));
+async function joinOrBoost(){
+  let btn = document.getElementById('joinBoostBtn');
+  let adsNeeded = myRaceJoined ? 3 : 10; // JOIN = 10, BOOST = 3
+  btn.disabled = true;
+  btn.textContent = 'ADS...';
+
+  // Play ads one by one
+  for(let i = 0; i < adsNeeded; i++){
+    document.getElementById('jackpotStatus').textContent = 'Ad ' + (i+1) + ' / ' + adsNeeded;
+    try{ await jpShowAd(); }catch(e){}
+    // Count this ad in Firebase for dollars
+    await db.ref('jackpotSimple/totalAdViews').transaction(v => (v || 0) + 1);
   }
 
-async function addToJackpotPool(){
-  // $0.00007 per Join OR per Boost
-  await firebase.firestore().collection('jackpotStats').doc('total').set({
-    totalAmount: firebase.firestore.FieldValue.increment(0.00007)
-  }, {merge:true});
-}
+  // Give 1 Race Coin
+  myRaceCoins += 1;
+  myRaceJoined = true;
 
-async function loadMyJackpot(){
-  let doc = await getJackpotRef().get();
-  if(doc.exists){
-    let d = doc.data();
-    myCoins = d.coins || 0;
-    myJoined = d.joined || false;
-  }
-  updateJackpotUI();
-}
-
-function updateJackpotUI(){
-  document.getElementById('myCoins').innerText = myCoins;
-  if(myJoined){
-    document.getElementById('jackpotStatus').innerText = 'You Are IN ✅ - Keep Boosting!';
-    document.getElementById('joinJackpotBtn').style.display = 'none';
-    document.getElementById('boostJackpotBtn').style.display = 'block';
-  } else {
-    document.getElementById('jackpotStatus').innerText = 'Not Joined Yet';
-    document.getElementById('joinJackpotBtn').style.display = 'block';
-    document.getElementById('boostJackpotBtn').style.display = 'none';
-  }
-}
-
-function loadJackpotTotal(){
-  firebase.firestore().collection('jackpotStats').doc('total')
-  .onSnapshot(doc => {
-    let total = 0;
-    if(doc.exists) total = doc.data().totalAmount || 0;
-
-    // Show Total Pool
-    document.getElementById('jackpotTotal').innerText = '$' + total.toFixed(5);
-
-    // DYNAMIC PRIZES - Auto-grow from Total Pool
-    let prize1 = total * 0.45; // 1st
-    let prize2 = total * 0.27; // 2nd
-    let prize3 = total * 0.18; // 3rd
-
-    let _p1 = document.getElementById('prize1'); if(_p1) _p1.innerText = '$' + prize1.toFixed(5);
-    let _p2 = document.getElementById('prize2'); if(_p2) _p2.innerText = '$' + prize2.toFixed(5);
-    let _p3 = document.getElementById('prize3'); if(_p3) _p3.innerText = '$' + prize3.toFixed(5);
+  // Save my coins + joined
+  await db.ref('jackpotSimple/players/' + myId).set({
+    raceCoins: myRaceCoins,
+    id: myId,
+    round: currentRound
   });
-}
-function showOneAd(){
-  return jpShowAd();
-}
-async function watchAds(count){
-  for(let i=0; i<count; i++){
-    try{
-      await showOneAd(); // must finish fully
-    } catch(e){
-      alert('You closed the ad early. You must watch the FULL ad. Please start again.');
-      throw new Error('Ad not completed');
-    }
-  }
+
+  document.getElementById('myRaceCoins').textContent = myRaceCoins;
+  btn.disabled = false;
+  btn.textContent = 'BOOST';
+  document.getElementById('jackpotStatus').textContent = 'Tap BOOST for +1 coin (3 ads)';
 }
 
-function joinJackpot(){
-  Telegram.WebApp.showAlert('myJoined=' + myJoined + ' | myCoins=' + myCoins + ' | jpHasAd=' + jpHasAd + ' | myId=' + myId);
-}
-async function boostJackpot(){
-  if(!myJoined) return alert('Join first - Watch 10 Ads');
-  if(!confirm('Watch 3 Ads to get +1 Race Coin?')) return;
-  try{
-    await watchAds(3);
-  } catch(e){
-    return; // STOP - no coin, no $0.00007
-  }
-  myCoins += 1;
-  await getJackpotRef().update({ coins: firebase.firestore.FieldValue.increment(1) });
-  await addToJackpotPool();
-  updateJackpotUI();
-  loadLeaderboard();
-  alert('+1 Race Coin! Total: ' + myCoins);
-}
+// Listen to Firebase - Pool $, Leaderboard, History, Round
+db.ref('jackpotSimple').on('value', snap => {
+  let d = snap.val() || {};
+  let totalAds = d.totalAdViews || 0;
+  let rate = d.ratePerAd || 0; // YOU set this in Firebase from Monetag dashboard
+  let poolDollars = (totalAds * rate).toFixed(2);
+  currentRound = d.currentRound || 1;
 
-function loadLeaderboard(){
-  firebase.firestore().collection('jackpotPlayers')
-    .where('joined','==',true)
-    .orderBy('coins','desc')
-    .limit(3)
-    .onSnapshot(snap => {
-      let players = [];
-      snap.forEach(d => players.push(d.data()));
-let _r1 = document.getElementById('rank1'); if(_r1) _r1.innerText = players[0] ? players[0].username : '-';
-let _r1c = document.getElementById('rank1Coins'); if(_r1c) _r1c.innerText = players[0] ? players[0].coins : 0;
-let _r2 = document.getElementById('rank2'); if(_r2) _r2.innerText = players[1] ? players[1].username : '-';
-let _r2c = document.getElementById('rank2Coins'); if(_r2c) _r2c.innerText = players[1] ? players[1].coins : 0;
-let _r3 = document.getElementById('rank3'); if(_r3) _r3.innerText = players[2] ? players[2].username : '-';
-let _r3c = document.getElementById('rank3Coins'); if(_r3c) _r3c.innerText = players[2] ? players[2].coins : 0;
-    });
+  document.getElementById('jackpotSlider').textContent =
+    'Jackpot Pool: $' + poolDollars + ' • Round ' + currentRound + ' • ' + totalAds + ' ads watched • ';
+
+  // Leaderboard
+  let players = d.players || {};
+  let list = Object.values(players).sort((a,b) => b.raceCoins - a.raceCoins).slice(0,10);
+  document.getElementById('raceLeaderboard').innerHTML = list.length ?
+    list.map((p,i) => (i+1) + '. ' + maskId(p.id) + ' — ' + p.raceCoins + ' Race Coins').join('<br>') :
+    'No players yet';
+
+  // My coins if I reload
+  if(players[myId]){
+    myRaceCoins = players[myId].raceCoins;
+    myRaceJoined = true;
+    document.getElementById('myRaceCoins').textContent = myRaceCoins;
+    document.getElementById('joinBoostBtn').textContent = 'BOOST';
   }
+
+  // History
+  let hist = d.history || {};
+  let rounds = Object.keys(hist).sort((a,b) => b - a);
+  document.getElementById('raceHistory').innerHTML = rounds.length ?
+    rounds.map(r => {
+      let w = hist[r];
+      return '<b>Round ' + r + '</b><br>' +
+        '1st: ' + maskId(w.first) + ' — ' + w.firstCoins + ' coins<br>' +
+        '2nd: ' + maskId(w.second) + ' — ' + w.secondCoins + ' coins<br>' +
+        '3rd: ' + maskId(w.third) + ' — ' + w.thirdCoins + ' coins<br><br>';
+    }).join('') :
+    'No rounds finished yet';
+});
+
 </script>
 </body>
 </html>
