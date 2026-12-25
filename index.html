@@ -1315,36 +1315,48 @@ function maskId(id){
 }
 
 async function joinOrBoost(){
-  let btn = document.getElementById('joinBoostBtn');
-  let adsNeeded = myRaceJoined ? 3 : 10; // JOIN = 10, BOOST = 3
-  btn.disabled = true;
-  btn.textContent = 'ADS...';
+  if(isPlayingAds) return;
+  isPlayingAds = true;
+  let btn = document.getElementById('jackpotBtn');
 
-  // Play ads one by one
-  for(let i = 0; i < adsNeeded; i++){
-    document.getElementById('jackpotStatus').textContent = 'Ad ' + (i+1) + ' / ' + adsNeeded;
-    try{ await jpShowAd(); }catch(e){}
-    // Count this ad in Firebase for dollars
-    await db.ref('jackpotSimple/totalAdViews').transaction(v => (v || 0) + 1);
+  if(!myRaceJoined){
+    // JOIN - 10 ADS AUTOMATIC
+    btn.textContent = 'JOINING... 0/10';
+    btn.disabled = true;
+    for(let i=1; i<=10; i++){
+      document.getElementById('jackpotStatus').textContent = 'Registration Ad ' + i + ' / 10 - Do not close';
+      try{ await showOneAd(); }catch(e){
+        document.getElementById('jackpotStatus').textContent = 'Ad closed! JOIN restarted - Watch all 10';
+        db.ref('jackpotSimple/players/' + myId + '/adsWatched').set(0);
+        btn.textContent = 'JOIN'; btn.disabled = false; isPlayingAds = false; return;
+      }
+      db.ref('jackpotSimple/players/' + myId + '/adsWatched').set(i);
+      db.ref('jackpotSimple/totalAdViews').transaction(v => (v||0)+1);
+      btn.textContent = 'JOINING... ' + i + '/10';
+    }
+    myRaceJoined = true;
+    db.ref('jackpotSimple/players/' + myId + '/joined').set(true);
+    btn.textContent = 'BOOST'; btn.disabled = false;
+    document.getElementById('jackpotStatus').textContent = 'Registered! Tap BOOST to earn';
+  } else {
+    // BOOST - 3 ADS AUTOMATIC = 1 RACE COIN
+    btn.textContent = 'BOOSTING... 0/3';
+    btn.disabled = true;
+    for(let i=1; i<=3; i++){
+      document.getElementById('jackpotStatus').textContent = 'Boost Ad ' + i + ' / 3 - Do not close';
+      try{ await showOneAd(); }catch(e){
+        document.getElementById('jackpotStatus').textContent = 'Ad closed! BOOST restarted - No coin given';
+        btn.textContent = 'BOOST'; btn.disabled = false; isPlayingAds = false; return;
+      }
+      db.ref('jackpotSimple/totalAdViews').transaction(v => (v||0)+1);
+      btn.textContent = 'BOOSTING... ' + i + '/3';
+    }
+    db.ref('jackpotSimple/players/' + myId + '/raceCoins').transaction(v => (v||0)+1);
+    btn.textContent = 'BOOST'; btn.disabled = false;
+    document.getElementById('jackpotStatus').textContent = '+1 Race Coin! Tap BOOST again';
   }
-
-  // Give 1 Race Coin
-  myRaceCoins += 1;
-  myRaceJoined = true;
-
-  // Save my coins + joined
-  await db.ref('jackpotSimple/players/' + myId).set({
-    raceCoins: myRaceCoins,
-    id: myId,
-    round: currentRound
-  });
-
-  document.getElementById('myRaceCoins').textContent = myRaceCoins;
-  btn.disabled = false;
-  btn.textContent = 'BOOST';
-  document.getElementById('jackpotStatus').textContent = 'Tap BOOST for +1 coin (3 ads)';
+  isPlayingAds = false;
 }
-
 // Listen to Firebase - Pool $, Leaderboard, History, Round
 db.ref('jackpotSimple').on('value', snap => {
   let d = snap.val() || {};
@@ -1415,6 +1427,12 @@ function checkAdmin(){
 }
 // Run it 1 second after page loads, so myId has time to load
 setTimeout(checkAdmin, 1000);
+let isPlayingAds = false;
+
+function showOneAd(){
+  return jpShowAd();
+}
+alert('MY ID IS: ' + myId);
 </script>
 </body>
 </html>
