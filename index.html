@@ -1313,7 +1313,7 @@ function maskId(id){
   if(id.length < 6) return id + '***';
   return id.slice(0,3) + '***' + id.slice(-3);
 }
-
+let isPlayingAds = false;
 async function joinOrBoost(){
   if(isPlayingAds) return;
   isPlayingAds = true;
