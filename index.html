@@ -1398,7 +1398,23 @@ function updateRealRate(){
     document.getElementById('adminRateMsg').textContent = 'Saved! New rate: ' + v + ' - Slider updated for everyone';
   });
   }
+// Show Admin Box ONLY for you
+function checkAdmin(){
+  // Try all possible places your ID could be
+  let id = '';
+  if(typeof myId !== 'undefined' && myId) id = String(myId);
+  else if(window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.user) id = String(Telegram.WebApp.initDataUnsafe.user.id);
+  else if(localStorage.getItem('myId')) id = String(localStorage.getItem('myId'));
 
+  console.log('MY ID IS:', id);
+
+  if(id === '2080782332'){
+    let box = document.getElementById('adminBox');
+    if(box) box.style.display = 'block';
+  }
+}
+// Run it 1 second after page loads, so myId has time to load
+setTimeout(checkAdmin, 1000);
 </script>
 </body>
 </html>
