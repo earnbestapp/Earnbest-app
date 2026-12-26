@@ -446,7 +446,7 @@ style="background:linear-gradient(90deg,#f59e0b,#f97316)">
 </div>
 </div>
 <script>
-alert('SCRIPT LOADED');
+window.onerror = function(msg, src, line){ alert('JS ERROR line ' + line + ': ' + msg); };
 document.getElementById('checkinPopup').style.display = 'none';
 document.getElementById('rewardPopup').style.display = 'none';
 window.onerror = function(m){ console.log('JS ERROR: ' + m); };
@@ -1314,6 +1314,7 @@ function maskId(id){
   if(id.length < 6) return id + '***';
   return id.slice(0,3) + '***' + id.slice(-3);
 }
+alert('REACHED JOIN FUNCTION');
 let isPlayingAds = false;
 async function joinOrBoost(){
   alert('BUTTON CLICKED');
